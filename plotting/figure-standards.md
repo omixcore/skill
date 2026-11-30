@@ -1,51 +1,301 @@
-# 科研绘图统一标准 / Scientific Figure Standards
+# 科研绘图统一规范 / Scientific Figure Standards
 
-## 中文版
+本规范适用于仓库内所有科研图件、统计图、组学图、进化树、基因结构图、网络图和机制示意图。**字体规范是硬性要求；数据图形的配色则应参考仓库中的示例图片，并按图件类型选择，不使用一套颜色强行套用所有图。**
 
-绘图统一采用以下标准：
+## 1. 必须统一的基础规范 / Mandatory Figure Standards
 
-- **页面**：A4 竖版，四周页边距不超过 25 mm；合理布局，不必铺满整页。
-- **字体**：Arial，7 pt，不加粗，颜色为纯黑色（`#000000`）。
-- **线条**：纯黑色（`#000000`），线宽 0.5 pt。
-- **箭头**：箭头与连接线为一体，避免分离或错位。
-- **输出格式**：优先同时提供 **PDF 和 SVG** 矢量文件。
-- **可编辑性**：文字、线条、箭头、图形等各个元素均可独立编辑；文字保留为文本，不转曲，整图不栅格化。
-- **复制与缩放**：保持图形比例和元素相对位置，确保复制、粘贴及等比例缩放后不变形、不发生排版错位。
-- **布局**：比例协调、对齐规范、间距适当，避免拥挤或过度留白。
+### 1.1 字体与文字颜色（最高优先级）
 
-## 参考图片风格、配色与布局 / Reference-driven Style, Color, and Layout
+所有可见文字均执行以下设置，不允许只设置主题字体而遗漏单独绘制的文字图层：
 
-绘图时应优先参考用户提供的图片，以及仓库 `plotting/references/` 中归档的图片。开始绘图前，先查看参考图片并提炼其视觉规范，再应用到新图中。
+- **字体**：Arial。
+- **字号**：7 pt。
+- **字重**：Regular / normal / 400，不加粗；禁止 bold、semibold 和 heavy。
+- **文字颜色**：纯黑色 **`#000000`**（RGB 0, 0, 0），不得使用深灰、浅灰或其他彩色替代。
+- **适用范围**：总标题、分面标题、面板字母（A、B、C 等）、坐标轴标题、刻度数字、图例标题与条目、数据标签、基因/物种名称、节点标签、显著性标记、统计注释、比例尺文字及图内其他说明。
+- **字体层级**：不通过加粗、彩色文字或随意放大字号制造层级；优先使用位置、间距和排版建立层级。确有必要时，仅按规范使用斜体（例如期刊要求的基因/物种命名），仍保持 Arial、7 pt、非粗体和纯黑。
+- **禁止遗漏**：`theme()`、全局 rcParams 或默认主题设置不一定能覆盖 `geom_text()`、`annotate()`、树标签、网络节点标签、热图注释和第三方绘图函数单独生成的文字。必须逐层检查并显式设置文字颜色、字号和字重。
 
-- **整体风格**：模仿参考图的视觉语言，包括图形表现方式、线型、边框、标记形状、背景、坐标轴、图例、注释方式和文字层级。保持整体风格协调，不随意套用与参考图不一致的默认主题。
-- **配色体系**：优先沿用参考图的主色、辅助色、强调色和背景色，匹配其色相关系、明度、饱和度及对比度。尽可能保持不同类别、组织、处理组或数据类型的颜色映射一致；必要时记录对应的 HEX/RGB 色值，供后续图件复用。不得无故改成花哨或高饱和度配色；若可读性或色盲友好性不足，应在不破坏整体风格的前提下做最小调整。
-- **排版布局**：参考原图的分面顺序、行列结构、模块比例、图文比例、对齐方式、模块间距、留白、标题与图例位置及视觉层级。按本次数据量和科学叙事合理适配，不为填满页面而拉伸图形或改变比例。
-- **模仿边界**：只借鉴风格、配色和布局，不照搬参考图中的数据、结论、实验内容或不适用于当前研究的标注。所有数值、统计结果、图例和生物学解释必须来自本次真实数据并经过核对。
-- **与统一标准的关系**：参考图的风格要求与本文件中的页面、字体、线宽、可编辑性等硬性规范同时执行；如有冲突，默认保留统一标准，只有用户明确要求时才调整。
-- **参考图归档**：用户提供的原始参考图片也必须作为实际图片文件提交到仓库，统一存放在 `plotting/references/`，不能只在文字中描述或仅保留网页预览。尽量保留原始文件，不压缩、不重绘、不覆盖；文件名应清晰稳定，并在该目录的 README 中登记图片名称、来源（已知时）、主要配色和布局特征。
-- **缺少图片时**：如果本次任务提到的参考图片在当前可访问文件中不可用，应请用户重新上传，不得凭印象猜测具体颜色、布局或图形细节。
+**文字颜色与数据配色必须分开处理：文字始终纯黑；数据点、数据线、热图色块、分组色带和流程模块可以使用参考图中的颜色。不得把“纯黑字体”误解为“整张图只能使用黑白色”。**
+
+### 1.2 线条、边框与箭头
+
+- 坐标轴、刻度线、结构边框、连接线和流程箭头原则上使用纯黑色 `#000000`，标准线宽 **0.5 pt**。
+- 数据曲线、拟合线或具有明确数据含义的连线可使用参考图配色，但同一类别在不同面板中必须保持一致。
+- 箭头头部与连接线应为一体，避免分离、错位或线段重叠。
+- 避免不必要的粗边框、阴影、渐变和装饰线；线条应服务于信息表达。
+
+### 1.3 页面与文件格式
+
+- **页面**：A4 竖版；四周页边距不超过 25 mm。根据图件内容合理布局，不要求铺满整页。
+- **输出**：优先同时提供 PDF 和 SVG 矢量文件。
+- **可编辑性**：文字保留为文本，不转曲；线条、箭头、图形和标注尽量保持独立可编辑；不得将整张图栅格化后冒充矢量图。
+- **复制与缩放**：保持宽高比、元素相对位置和线宽关系；复制、粘贴及等比例缩放后不应变形或错位。
+- **布局**：对齐规范、比例协调、间距适当；避免拥挤、元素碰撞或无意义的大面积留白。
+
+## 2. 配色与视觉风格：以仓库示例图片为准 / Reference-driven Color and Visual Style
+
+绘图前必须先检查仓库中的示例图片，选择与当前图件类型最接近的参考，而不是直接套用软件默认主题。
+
+### 2.1 参考图库
+
+**通用流程图、机制图和综合示意图：**
+
+- [plotting/references/](references/)：包含流程图、系统架构图和综合信息图示例。其视觉特点包括白色或极浅色背景、低至中等饱和度的蓝色/蓝紫色、青绿色/鼠尾草绿、淡紫色、橙色和少量粉色；以黑色箭头和清晰边框维持结构。
+- [plotting/references/README.md](references/README.md)：查看各参考图片的配色、布局和适用特点。
+
+**科研分析图和组学图：**
+
+- [基因家族分析示例图集](../genomics/gene-family-analysis/examples/README.md)：包括进化树、Domain/Motif 架构、启动子元件热图、跨物种共线性、染色体定位、Ka/Ks、PPI 网络、表达热图及组合图。
+- 应优先选择与当前图件同类型的示例：进化树参考进化树，表达热图参考表达热图，不能用机制示意图的模块配色直接替代定量图的连续色标。
+
+### 2.2 配色执行原则
+
+1. **先选参考，再定颜色**：确定最接近的示例图片后，从原图提取主色、辅助色、强调色和背景色；必要时通过颜色取样获得 HEX/RGB 值，并记录在绘图脚本或项目配色表中。不得仅凭颜色名称猜测精确色值。
+2. **整体低饱和、层次清楚**：优先采用示例图中柔和、协调的颜色关系，如浅蓝、蓝紫、青绿/鼠尾草绿、淡紫、柔和橙色和浅粉色。红色等高对比颜色仅用于少量重点强调。
+3. **白色或极浅色背景优先**：除非所选参考图明确采用其他背景，否则优先使用白色背景；避免大面积深色背景和高饱和色块。
+4. **颜色只编码图形，不改变文字规范**：数据点、分组色带、热图、模块填充和数据曲线可着色；所有文字仍须为纯黑 `#000000`。结构性箭头、坐标轴和主要边框保持黑色。
+5. **类别颜色保持稳定**：同一物种、亚家族、组织、处理组或数据类型在同一图及相关图件中使用相同颜色，不得在不同面板中随意换色。
+6. **热图按数据类型选色标**：连续数据使用有明确方向和图例的连续色标；具有正负变化或以 0 为中心的数据，使用以 0 为中点的发散色标；避免无意义的彩虹色标。必须标注色标范围、方向和单位/变换方式。
+7. **兼顾可读性**：相邻类别应有足够区分度，并考虑色觉缺陷读者；不能只依靠颜色传递关键信息，还应配合线型、点形、标签或图例。
+8. **不机械复制**：只借鉴参考图的视觉语言、配色关系和布局，不复制其数据、结论、研究对象或不适用于当前分析的标注。
+9. **不强制单一调色板**：不同图件可根据数据类型使用不同的参考配色，但同一项目内相同类别的颜色映射必须一致。不得为了“统一”而把所有图都改成同一组颜色。
+
+### 2.3 绘图前的参考检查
+
+每次绘图前至少完成以下检查：
+
+- 浏览 `plotting/references/` 和相关分析模块的示例图。
+- 记录本次选用的参考图片文件名及选择原因。
+- 从参考图提取实际使用的颜色，并建立本图的类别—颜色映射表。
+- 确认背景、数据颜色、结构线条、图例和面板布局彼此协调。
+- 如果当前环境无法读取某张被指定的参考图片，应明确说明并请用户提供图片；不得声称已经按不可访问的图片精确复现。
+
+## 3. 代码实现提示 / Implementation Notes
+
+### R / ggplot2
+
+以下设置可作为全局起点。单独绘制的文字图层仍需显式设置 `colour`、`size` 和 `fontface`，防止被全局主题遗漏。
+
+```r
+theme(
+  text = element_text(
+    family = "Arial",
+    size = 7,
+    face = "plain",
+    colour = "#000000"
+  ),
+  plot.title = element_text(
+    family = "Arial", size = 7,
+    face = "plain", colour = "#000000"
+  ),
+  axis.title = element_text(
+    family = "Arial", size = 7,
+    face = "plain", colour = "#000000"
+  ),
+  axis.text = element_text(
+    family = "Arial", size = 7,
+    face = "plain", colour = "#000000"
+  ),
+  legend.title = element_text(
+    family = "Arial", size = 7,
+    face = "plain", colour = "#000000"
+  ),
+  legend.text = element_text(
+    family = "Arial", size = 7,
+    face = "plain", colour = "#000000"
+  ),
+  strip.text = element_text(
+    family = "Arial", size = 7,
+    face = "plain", colour = "#000000"
+  )
+)
+```
+
+对 `geom_text()`、`annotate("text", ...)`、`geom_tiplab()`、热图行列名和其他独立文字图层，仍需逐项确认纯黑色、7 pt 和非粗体。
+
+### Python / matplotlib
+
+```python
+import matplotlib as mpl
+
+mpl.rcParams.update({
+    "font.family": "Arial",
+    "font.size": 7,
+    "font.weight": "normal",
+    "axes.titleweight": "normal",
+    "axes.labelweight": "normal",
+    "text.color": "#000000",
+    "axes.labelcolor": "#000000",
+    "xtick.color": "#000000",
+    "ytick.color": "#000000",
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+    "svg.fonttype": "none",
+})
+```
+
+对单独创建的标题、注释和文本对象，仍需显式确认 `color="#000000"`、`fontsize=7` 和 `fontweight="normal"`。导出 SVG 时保留文本对象，避免将文字转成路径。
+
+## 4. 交付前检查清单 / Final Figure Checklist
+
+- [ ] 所有文字均为 Arial、7 pt、Regular、非粗体。
+- [ ] 所有文字均为纯黑 `#000000`，包括面板字母、图例、刻度、注释和单独绘制的标签。
+- [ ] 数据配色已参考仓库中相同类型的示例图片，而非随意采用默认调色板。
+- [ ] 同一类别在不同面板和相关图件中的颜色映射一致。
+- [ ] 结构线条、坐标轴、边框和箭头符合 0.5 pt 黑色线条规范。
+- [ ] 图例、色标、单位、统计标记和注释清楚且与真实数据一致。
+- [ ] PDF/SVG 可正常打开；文字仍为文本，图形元素可编辑。
+- [ ] 页面为 A4 竖版，页边距不超过 25 mm，比例与布局协调。
+
+---
 
 ## English Version
 
-Apply the following standards to all figures:
+These standards apply to scientific figures, statistical plots, omics visualizations, phylogenetic trees, gene-structure diagrams, networks, and mechanistic illustrations. **Typography is mandatory and uniform; data colors should be selected from the repository's example figures according to figure type rather than forcing one palette onto every figure.**
 
-- **Page setup**: Use A4 portrait orientation with margins of no more than 25 mm on all sides. Arrange the content appropriately; it does not need to fill the entire page.
-- **Typography**: Use Arial, 7 pt, regular weight (not bold), with all text in pure black (`#000000`).
-- **Lines**: Use pure black (`#000000`) with a line width of 0.5 pt.
-- **Arrows**: Keep each arrowhead and its connecting line integrated as a single object to prevent separation or misalignment.
-- **Output formats**: Preferably provide both **PDF and SVG** vector files.
-- **Editability**: All elements, including text, lines, arrows, and shapes, must be independently editable. Preserve text as text rather than converting it to outlines, and do not rasterize the entire figure.
-- **Copying and scaling**: Preserve aspect ratios and the relative positions of all elements. Copying, pasting, and proportional scaling must not introduce distortion or layout shifts.
-- **Layout**: Maintain balanced proportions, consistent alignment, and appropriate spacing. Avoid overcrowding and excessive empty space.
+### 1. Mandatory Typography and Figure Standards
 
-## Reference-driven Style, Color, and Layout
+#### 1.1 Typography and Text Color — Highest Priority
 
-Use user-supplied figures and the images archived in `plotting/references/` as visual references. Before creating a new figure, inspect the available references and extract their visual conventions.
+Every visible text element must follow the same settings. Do not rely on a global theme alone when text is drawn by separate plotting layers.
 
-- **Overall style**: Follow the reference figures' visual language, including graphic treatment, line styles, borders, marker shapes, backgrounds, axes, legends, annotation methods, and typographic hierarchy. Avoid applying an unrelated default theme.
-- **Color palette**: Prefer the reference figures' primary, secondary, accent, and background colors. Match their hue relationships, lightness, saturation, and contrast. Keep color mappings consistent across categories, tissues, treatment groups, and data types; record HEX/RGB values when useful for reuse. Do not introduce flashy or unnecessarily saturated colors. If readability or color accessibility is insufficient, make the smallest adjustments that preserve the overall visual style.
-- **Composition and layout**: Follow the reference figures' panel order, row/column structure, relative panel sizes, text-to-graphic proportions, alignment, spacing, whitespace, title and legend placement, and visual hierarchy. Adapt the composition to the current data and scientific narrative without stretching elements or changing their proportions merely to fill the page.
-- **Imitation boundaries**: Borrow only the visual style, palette, and layout. Do not copy the reference figures' data, conclusions, experimental content, or annotations that do not apply to the current study. All values, statistics, legends, and biological interpretations must come from the current data and be checked for accuracy.
-- **Relationship to the core standards**: Apply these reference-driven preferences together with the page, typography, line-width, and editability requirements in this document. If they conflict, retain the core standards unless the user explicitly requests an exception.
-- **Reference image archiving**: Commit the actual original reference image files to the repository under `plotting/references/`. Do not rely only on text descriptions or web previews. Preserve original files whenever possible; do not compress, redraw, or overwrite them. Use clear, stable filenames and register each image in that directory's README with its filename, source (if known), and key palette and layout characteristics.
-- **Unavailable references**: If a referenced image is not accessible in the current task, ask the user to upload it again. Never guess its exact colors, layout, or graphic details from memory.
+- **Font family:** Arial.
+- **Font size:** 7 pt.
+- **Font weight:** Regular / normal / 400; never bold, semibold, or heavy.
+- **Text color:** Pure black, **`#000000`** (RGB 0, 0, 0). Do not substitute dark gray, light gray, or other colors.
+- **Scope:** Main titles, facet titles, panel letters (A, B, C, etc.), axis titles, tick labels, legend titles and entries, data labels, gene/species names, node labels, significance marks, statistical annotations, scale-bar text, and all other in-figure text.
+- **Hierarchy:** Establish hierarchy through position, spacing, and layout rather than bold, colored text, or arbitrary font enlargement. Italics may be used only when required by scientific nomenclature or journal style; keep the font Arial, 7 pt, non-bold, and black.
+- **No missed layers:** A global theme or rcParams may not override text created by `geom_text()`, `annotate()`, tree-label functions, network labels, heatmap annotations, or third-party plotting functions. Explicitly inspect and set the color, size, and weight of each text layer.
+
+**Typography and data colors are separate. Text must always remain pure black; data points, data lines, heatmap cells, group tracks, and workflow modules may use colors sampled from the repository's examples. Pure-black typography does not mean that every figure must be monochrome.**
+
+#### 1.2 Lines, Borders, and Arrows
+
+- Use pure black `#000000` and a standard line width of **0.5 pt** for axes, tick marks, structural borders, connectors, and workflow arrows.
+- Data curves, fitted lines, and other lines with explicit data meaning may use the selected reference palette. Keep category mappings consistent across panels.
+- Arrowheads and connecting lines must form one integrated element without separation, misalignment, or unintended overlap.
+- Avoid unnecessary heavy borders, shadows, gradients, and decorative lines.
+
+#### 1.3 Page and Output
+
+- **Page:** A4 portrait, with margins no greater than 25 mm. Use a balanced layout; the figure does not need to fill the page.
+- **Output:** Prefer both PDF and SVG vector formats.
+- **Editability:** Keep text as text rather than converting it to outlines. Keep lines, arrows, shapes, and annotations independently editable whenever possible. Do not rasterize the entire figure and present it as vector artwork.
+- **Copying and scaling:** Preserve aspect ratio, relative element positions, and line-width relationships. Copying, pasting, and proportional scaling must not cause distortion or misalignment.
+- **Layout:** Maintain consistent alignment, balanced proportions, and appropriate spacing. Avoid collisions, overcrowding, and meaningless empty space.
+
+### 2. Reference-driven Color and Visual Style
+
+Inspect the repository's example images before drawing. Select a reference that is closest to the current figure type instead of applying a software default theme.
+
+#### 2.1 Reference Galleries
+
+**Workflow diagrams, mechanistic diagrams, and integrated illustrations:**
+
+- [`plotting/references/`](references/) contains workflow, system-architecture, and information-graphic examples. Their visual language includes white or very light backgrounds, low-to-medium saturation blue/blue-violet, teal/sage green, pale purple, orange, and limited pink, with black arrows and clear borders.
+- See [`plotting/references/README.md`](references/README.md) for the palette, layout, and intended use of each reference.
+
+**Scientific analysis and omics figures:**
+
+- The [Gene Family Analysis Figure Gallery](../genomics/gene-family-analysis/examples/README.md) includes phylogenies, domain/motif architectures, promoter-element heatmaps, inter-species synteny, chromosome maps, Ka/Ks plots, PPI networks, expression heatmaps, and composite figures.
+- Select an example of the same figure type whenever possible: use a phylogeny as the reference for a phylogeny and an expression heatmap for an expression heatmap. Do not transfer an infographic module palette directly to a quantitative plot's continuous color scale.
+
+#### 2.2 Palette Rules
+
+1. **Select the reference first:** Identify the closest example, then sample its primary, secondary, accent, and background colors from the original image. Record HEX/RGB values in the plotting script or project palette file when useful. Do not guess exact values from color names.
+2. **Prefer restrained colors:** Favor the soft, coordinated relationships used in the examples, such as light blue, blue-violet, teal/sage green, pale purple, soft orange, and pale pink. Reserve high-contrast colors such as red for limited emphasis.
+3. **Prefer white or very light backgrounds:** Use a white background unless the selected reference clearly supports another treatment. Avoid large dark backgrounds and highly saturated blocks.
+4. **Keep text separate from data colors:** Data points, group tracks, heatmap cells, module fills, and data curves may be colored. All text must remain pure black `#000000`. Structural arrows, axes, and major borders remain black.
+5. **Keep category mappings stable:** Use the same color for the same species, subfamily, tissue, treatment, or data type within a figure and across related figures.
+6. **Choose heatmap scales according to the data:** Use a clearly labeled sequential scale for continuous data and a diverging scale centered at zero for signed or zero-centered data. Avoid meaningless rainbow scales. State the range, direction, and unit or transformation.
+7. **Maintain readability:** Adjacent categories must remain distinguishable, and color-vision accessibility should be considered. Do not encode critical information by color alone; supplement it with line types, marker shapes, labels, or legends.
+8. **Do not copy content:** Borrow only visual language, palette relationships, and layout—not data, conclusions, study subjects, or annotations that do not apply to the current analysis.
+9. **Do not force one universal palette:** Different figure types may use different reference palettes. Within a project, however, the same category must retain the same color mapping.
+
+#### 2.3 Pre-drawing Reference Check
+
+Before each figure:
+
+- Inspect `plotting/references/` and the relevant analytical example gallery.
+- Record the selected reference filename and why it matches the current figure.
+- Sample actual colors and create a category-to-color mapping for the figure.
+- Check the harmony among the background, data colors, structural lines, legends, and panel layout.
+- If a designated reference image cannot be accessed in the current environment, state the limitation and request the image. Never claim exact reproduction of an inaccessible reference.
+
+### 3. Implementation Notes
+
+#### R / ggplot2
+
+Use the following as a global starting point. Set `colour`, `size`, and `fontface` explicitly for separately drawn text layers.
+
+```r
+theme(
+  text = element_text(
+    family = "Arial",
+    size = 7,
+    face = "plain",
+    colour = "#000000"
+  ),
+  plot.title = element_text(
+    family = "Arial", size = 7,
+    face = "plain", colour = "#000000"
+  ),
+  axis.title = element_text(
+    family = "Arial", size = 7,
+    face = "plain", colour = "#000000"
+  ),
+  axis.text = element_text(
+    family = "Arial", size = 7,
+    face = "plain", colour = "#000000"
+  ),
+  legend.title = element_text(
+    family = "Arial", size = 7,
+    face = "plain", colour = "#000000"
+  ),
+  legend.text = element_text(
+    family = "Arial", size = 7,
+    face = "plain", colour = "#000000"
+  ),
+  strip.text = element_text(
+    family = "Arial", size = 7,
+    face = "plain", colour = "#000000"
+  )
+)
+```
+
+Explicitly check `geom_text()`, `annotate("text", ...)`, `geom_tiplab()`, heatmap row/column labels, and all other independent text layers for pure black, 7 pt, and non-bold styling.
+
+#### Python / matplotlib
+
+```python
+import matplotlib as mpl
+
+mpl.rcParams.update({
+    "font.family": "Arial",
+    "font.size": 7,
+    "font.weight": "normal",
+    "axes.titleweight": "normal",
+    "axes.labelweight": "normal",
+    "text.color": "#000000",
+    "axes.labelcolor": "#000000",
+    "xtick.color": "#000000",
+    "ytick.color": "#000000",
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+    "svg.fonttype": "none",
+})
+```
+
+For individually created titles, annotations, and text objects, explicitly verify `color="#000000"`, `fontsize=7`, and `fontweight="normal"`. Preserve text objects when exporting SVG rather than converting text to paths.
+
+### 4. Final Figure Checklist
+
+- [ ] All text is Arial, 7 pt, Regular, and non-bold.
+- [ ] All text is pure black `#000000`, including panel letters, legends, ticks, annotations, and separately drawn labels.
+- [ ] Data colors follow repository examples of the same or a closely related figure type rather than an arbitrary default palette.
+- [ ] Category-to-color mappings remain consistent across panels and related figures.
+- [ ] Structural lines, axes, borders, and arrows follow the 0.5 pt black-line standard.
+- [ ] Legends, color scales, units, statistical marks, and annotations are clear and consistent with the actual data.
+- [ ] PDF/SVG files open correctly; text remains text and graphical elements remain editable.
+- [ ] The page is A4 portrait, margins are no greater than 25 mm, and proportions and layout are balanced.
