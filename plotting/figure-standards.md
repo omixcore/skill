@@ -33,6 +33,15 @@
 - **复制与缩放**：保持宽高比、元素相对位置和线宽关系；复制、粘贴及等比例缩放后不应变形或错位。
 - **布局**：对齐规范、比例协调、间距适当；避免拥挤、元素碰撞或无意义的大面积留白。
 
+### 1.4 坐标轴与绘图区比例：默认正方形
+
+- **默认要求**：所有具有常规 X/Y 直角坐标轴的科研统计图，坐标轴内部的绘图区（panel / axes box）默认采用 **1:1 正方形**，即绘图区宽度与高度相等。
+- **适用图件**：散点图、火山图、相关性图、箱线图/小提琴图、柱状图、折线图、回归图及其他具有 X/Y 坐标轴的定量图。多面板图中，各子图的绘图区也应分别保持正方形；整张组合图或 A4 页面不要求为正方形。
+- **正方形的定义**：指坐标轴绘图区边框的宽高比为 1:1，不是要求 X 轴和 Y 轴的数值范围相同，也不是要求每个数据单元或热图格子都为正方形。
+- **避免数据变形**：不得通过拉伸数据或改变数值来凑成正方形。对于地图、显微图像、空间坐标、几何测量或其他要求 X/Y 单位等比例的图件，应优先保持真实空间比例（equal data-unit aspect ratio）；如与正方形绘图区冲突，以科学几何准确性为准，并在图件设计中说明例外。
+- **特殊图件**：进化树、Circos、网络图、热图、基因结构图和流程示意图没有常规 X/Y 数值坐标轴时，不强制改变其数据布局；应按数据结构和可读性合理布局，避免压缩、拉伸或破坏原始比例。
+- **实现方式**：R/ggplot2 优先使用 `theme(aspect.ratio = 1)` 设置正方形绘图区；Python/matplotlib 使用 `ax.set_box_aspect(1)`。注意这与 `coord_fixed()` 或 `ax.set_aspect("equal")` 不同：后两者控制 X/Y 数据单位的物理比例，不应为了得到正方形而盲目使用。
+
 ## 2. 配色与视觉风格：以仓库示例图片为准 / Reference-driven Color and Visual Style
 
 绘图前必须先检查仓库中的示例图片，选择与当前图件类型最接近的参考，而不是直接套用软件默认主题。
@@ -114,6 +123,14 @@ theme(
 
 对 `geom_text()`、`annotate("text", ...)`、`geom_tiplab()`、热图行列名和其他独立文字图层，仍需逐项确认纯黑色、7 pt 和非粗体。
 
+```r
+theme(
+  aspect.ratio = 1
+)
+```
+
+For a standard square plotting panel, add `theme(aspect.ratio = 1)` to the plot theme. Use `coord_fixed()` only when equal physical lengths for one X unit and one Y unit are scientifically required; it is not a substitute for setting the panel box to a square.
+
 ### Python / matplotlib
 
 ```python
@@ -139,6 +156,7 @@ mpl.rcParams.update({
 
 ## 4. 交付前检查清单 / Final Figure Checklist
 
+- [ ] 所有常规直角坐标系的 X/Y 绘图区均为正方形（1:1）；多面板图逐个面板执行，科学几何比例要求例外时需说明。
 - [ ] 所有文字均为 Arial、7 pt、Regular、非粗体。
 - [ ] 所有文字均为纯黑 `#000000`，包括面板字母、图例、刻度、注释和单独绘制的标签。
 - [ ] 数据配色已参考仓库中相同类型的示例图片，而非随意采用默认调色板。
@@ -184,6 +202,15 @@ Every visible text element must follow the same settings. Do not rely on a globa
 - **Editability:** Keep text as text rather than converting it to outlines. Keep lines, arrows, shapes, and annotations independently editable whenever possible. Do not rasterize the entire figure and present it as vector artwork.
 - **Copying and scaling:** Preserve aspect ratio, relative element positions, and line-width relationships. Copying, pasting, and proportional scaling must not cause distortion or misalignment.
 - **Layout:** Maintain consistent alignment, balanced proportions, and appropriate spacing. Avoid collisions, overcrowding, and meaningless empty space.
+
+### 1.4 Square Coordinate Panels by Default
+
+- **Default requirement:** For scientific plots with conventional Cartesian X/Y axes, the plotting panel (panel / axes box) must default to a **1:1 square**, with equal panel width and height.
+- **Applicable figures:** Scatter plots, volcano plots, correlation plots, boxplots/violin plots, bar charts, line plots, regression plots, and other quantitative plots with X/Y axes. In multi-panel figures, each subplot's plotting panel should independently remain square. The complete composite figure or A4 page does not need to be square.
+- **Definition:** A square panel means that the plotting area's bounding box has a 1:1 width-to-height ratio. It does not require equal numerical ranges on the X and Y axes, nor does it require every heatmap cell or data element to be square.
+- **Prevent distortion:** Never stretch data or alter values merely to force a square panel. For maps, microscopy images, spatial coordinates, geometric measurements, and other plots where X/Y units must have equal physical scale, preserve the true spatial aspect ratio (equal data-unit aspect ratio). If that conflicts with a square panel, scientific geometric fidelity takes priority; document the exception in the figure design.
+- **Specialized figures:** Phylogenetic trees, Circos plots, networks, heatmaps, gene-structure diagrams, and workflow illustrations without conventional numerical X/Y axes are not forced into a square data layout. Arrange them according to data structure and readability without compressing, stretching, or distorting the content.
+- **Implementation:** In R/ggplot2, use `theme(aspect.ratio = 1)` as the default for a square plotting panel. In Python/matplotlib, use `ax.set_box_aspect(1)`. This is different from `coord_fixed()` or `ax.set_aspect("equal")`, which control the physical ratio of X/Y data units and should not be applied blindly just to obtain a square panel.
 
 ### 2. Reference-driven Color and Visual Style
 
@@ -289,8 +316,15 @@ mpl.rcParams.update({
 
 For individually created titles, annotations, and text objects, explicitly verify `color="#000000"`, `fontsize=7`, and `fontweight="normal"`. Preserve text objects when exporting SVG rather than converting text to paths.
 
+```python
+ax.set_box_aspect(1)  # square plotting panel; does not force equal data-unit scales
+```
+
+Use `ax.set_aspect("equal")` only when the scientific geometry requires equal physical lengths for X and Y data units.
+
 ### 4. Final Figure Checklist
 
+- [ ] Every conventional Cartesian X/Y plotting panel is square (1:1), including each panel in a multi-panel figure, unless scientific geometry requires a documented exception.
 - [ ] All text is Arial, 7 pt, Regular, and non-bold.
 - [ ] All text is pure black `#000000`, including panel letters, legends, ticks, annotations, and separately drawn labels.
 - [ ] Data colors follow repository examples of the same or a closely related figure type rather than an arbitrary default palette.
