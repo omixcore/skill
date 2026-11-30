@@ -10,6 +10,12 @@ A curated collection of reusable standards and workflows for scientific writing,
 - [Author Information](writing/author-information.md) — author names, affiliations, and contributor information.
 - [Funding and Conflict Statements](writing/funding-conflict-statements.md) — funding and competing-interest statements.
 
+## Visualization
+
+- [Scientific Figure Standards](plotting/figure-standards.md) — mandatory Arial 7 pt regular black typography, 0.5 pt structural lines, editable PDF/SVG output, and reference-driven color palettes.
+- [Plotting Reference Gallery](plotting/references/README.md) — workflow and architecture figure references with palette and layout notes.
+- [Gene Family Analysis Figure Gallery](genomics/gene-family-analysis/examples/README.md) — scientific plotting examples for phylogeny, motifs, promoter elements, synteny, Ka/Ks, PPI, and expression heatmaps.
+
 ## Repository principles
 
 - [AI-assisted Artifact Hygiene](principles/ai-assisted-artifact-hygiene.md) — inspect and prepare reliable, clean, traceable research deliverables.
