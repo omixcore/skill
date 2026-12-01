@@ -333,3 +333,8 @@ Use `ax.set_aspect("equal")` only when the scientific geometry requires equal ph
 - [ ] Legends, color scales, units, statistical marks, and annotations are clear and consistent with the actual data.
 - [ ] PDF/SVG files open correctly; text remains text and graphical elements remain editable.
 - [ ] The page is A4 portrait, margins are no greater than 25 mm, and proportions and layout are balanced.
+
+
+## Specialized workflow / 专项工作流
+
+For multi-panel omics figure redraws, panel alignment, exact 160 mm output, vector-PDF composition, vertical compression, and geometric compensation, apply the dedicated [Omics Composite Figure Skill](omics-composite-figure/SKILL.md). Its typography rules remain subordinate to the mandatory global standard: Arial 7 pt, Regular, pure-black text, and no bold labels. Colored data marks and fills are encouraged when they encode information.
