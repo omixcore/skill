@@ -1,0 +1,406 @@
+---
+name: omics-composite-figure
+description: Redraw, restyle, align, compress, and compose publication-grade multi-panel omics vector figures from source data, R objects, SVGs, and existing vector PDFs. Use for UMAP/PCA, DEG/DEP count bars, KEGG/GO enrichment bubbles, multi-omics figure assembly, and vector-PDF geometry repair.
+---
+
+# Omics Composite Figure / 多组学复合图绘制
+
+## 中文版
+
+### 1. 目标与适用范围
+
+本 Skill 用于从真实分析结果、R 数据对象、TSV 表格、SVG 和既有矢量 PDF 中重绘、统一风格、精确排版并合并多组学复合图。典型面板包括 UMAP/PCA、DEG/DEP/DAP 数量统计、KEGG/GO 富集气泡图，以及与原稿 PDF 中既有面板的拼接。
+
+适用任务：
+- 从 RDA/RDS、TSV、CSV、SVG 或压缩包重绘组学图。
+- 将新绘制的 A–C 面板与原稿 PDF 中的 D–H 面板合并。
+- 统一 160 mm 图宽、7 pt 字体、面板边界、图例和刻度位置。
+- 对已有矢量 PDF 进行纵向压缩，同时补偿字体、圆形、刻度和柱形尺寸，避免非等比例缩放造成变形。
+- 输出 Illustrator 可编辑的矢量 PDF，并尽可能同时提供 SVG、绘图脚本、数据和质检记录。
+
+本 Skill 不替代统计分析。图中的数量、P 值、富集结果、UMAP 坐标和组别信息必须来自实际输入数据或可核验的原始矢量图，不得为了美观而修改科学数据。
+
+### 2. 不可覆盖的全局规范
+
+本 Skill 与仓库的 Scientific Figure Standards 同时执行。发生冲突时，以用户最新明确要求和全局科研绘图规范为准：
+
+- **画布宽度：** 成品总宽度精确为 160.0 mm；目标期刊另有明确要求时，按用户确认的目标宽度执行。
+- **字体：** Arial。
+- **字号：** 所有可见文字统一 7.0 pt，包括面板字母、标题、坐标轴、刻度、图例、通路名称、数据标签和注释。
+- **字重：** Regular / normal / 400；不得加粗。面板字母不得使用 9.5 pt bold。
+- **文字颜色：** 纯黑 #000000（RGB 0, 0, 0）。禁止深灰、浅灰、白色或彩色文字。柱内数字也必须为黑色，不得使用白色数字。
+- **图形配色：** 数据点、分组标记、柱形、热图、气泡、色带和模块背景允许并应在需要时使用彩色；从仓库示例图库中选择相近图型并提取实际 HEX 色值。不得因文字必须纯黑而将整张图改成黑白或灰度图。
+- **结构线条：** 坐标轴、面板边框、结构分隔线和连接线使用纯黑 #000000，标准线宽 0.5 pt；具体图型确需更细的辅助线时，仍使用黑色并记录线宽。
+- **背景：** 优先纯白；避免未经需要的大面积深色背景、阴影和渐变。
+- **矢量：** PDF/SVG 保留矢量路径和可编辑文字；不得把整张图栅格化后作为矢量图交付。
+- **比例：** 压缩图形高度时，不得让字体、圆形、标记或其他几何对象发生非预期形变。常规 X/Y 坐标绘图区按 1:1 正方形规范执行；UMAP 等空间嵌入图须保留数据几何比例。
+
+### 3. 输入检查与数据溯源
+
+开始绘图前，先列出并检查输入文件，识别文件格式、编码、样本组别、比较方向和图件来源。
+
+1. 将压缩包解压到独立中间目录；处理 UTF-8、GBK 等文件名编码，保留原始压缩包不变。
+2. 对 RDA/RDS 文件，优先使用 R 原生读取；Python 可通过 rdata 等兼容库读取。记录对象名称、维度、列名、行名和数据类型。
+3. 对 TSV/CSV，核对分隔符、编码、缺失值、重复行、样本名和数值列。
+4. 对富集分析，使用真实 TERM2GENE、TERM2NAME、背景基因集和输入基因集复算超几何检验，并使用 Benjamini–Hochberg 方法计算调整后 P 值（p.adjust）。核对命中基因数、GeneRatio、背景大小、P 值和 p.adjust；不得只凭气泡大小或颜色反推数值。
+5. 当提供原始 R SVG（尤其是 UMAP/t-SNE）时，优先从 SVG 提取点坐标、图层、颜色和标签。可根据 SVG 中坐标轴刻度拟合线性映射，恢复数据坐标与页面坐标关系；不得无必要地在 Python 中重新运行 UMAP，以免随机种子、实现或预处理差异改变点位。
+6. 将核验后的数据和坐标保存为中间 JSON/TSV，并保留来源文件、校验和、转换脚本和参数记录。
+7. 若数据无法复算或 SVG 不包含足够坐标信息，明确标记不可核验部分；不得编造坐标或统计值。
+
+### 4. 画布、字体与配色
+
+#### 4.1 页面和矢量输出
+
+- 成品宽度精确为 160.0 mm。高度由面板内容和排版决定，不得通过拉伸面板来强行填满页面。
+- 使用白色背景；页面外侧留白均衡。
+- Matplotlib/PDF 输出优先使用 TrueType 字体嵌入（pdf.fonttype = 42、ps.fonttype = 42）；SVG 保留文本对象（svg.fonttype = none）。
+- 交付前检查 PDF 页面尺寸、字体嵌入/替代情况、矢量对象和文字可选中性。
+- 同时保留原始 PDF、压缩前 PDF、中间 PDF 和最终 PDF，禁止覆盖唯一原件。
+
+#### 4.2 参考配色
+
+以下颜色是本 Skill 的可用起点，不是强制所有图件使用同一调色板。优先检查仓库参考图片，并按图型提取颜色：
+
+- UMAP 阶段色：珊瑚陶土色 #D6604D / 浅珊瑚填充 #F5D4CE；鼠尾草青绿 #4B9A7C / 浅绿填充 #CEE8DD；钢蓝 #4E80B4 / 浅蓝填充 #D2E2F2。
+- UMAP 点色可分别使用 #C94E3A、#3A8266、#3B6D9E；基因型使用不同点形（例如圆形和三角形），必要时使用细白色点边框区分重叠。
+- 上/下调数量条：钢蓝 #7B9EC7 与鼠尾草绿 #A9CCB8。条内数字必须为 7 pt 黑色；应保证填充色足够浅，使黑字清楚可读。
+- 富集 p.adjust 连续色带：浅天蓝 #CFE3F7 至深蓝 #19579C；使用明确、连续且有方向的色标。
+- 结构边框、分隔线和箭头使用黑色，不用灰色替代。
+- 同一处理组、基因型、组织或方向在所有相关面板和图件中使用相同颜色。
+
+### 5. 多面板布局与毫米坐标网格
+
+使用毫米作为布局单位，建立可复用的 add_mm_axes 或等效坐标辅助函数。每个面板的位置、宽度、高度和间距均以明确的 mm 坐标定义，避免依赖自动布局造成边界漂移。
+
+#### Panel A — UMAP / PCA
+
+- 左右边界与 Panel B 及下方对应列严格对齐。
+- 当展示原始 UMAP 坐标时，保持 x/y 数据几何比例，优先使用等比例显示；不得为了填满面板而独立拉伸坐标。
+- 如果 x/y 取值范围相差很大，应先检查原始坐标和 SVG 刻度映射，再通过调整绘图区留白、面板尺寸或坐标范围解决；只有在有明确数据依据且不改变点间几何关系时才可变换显示范围。
+- 使用填充点形编码基因型，例如圆形和三角形；点边框可使用细白线（约 0.45 pt）辅助区分重叠点。
+- Genotype、Stage 等图例放置在空白区域，不能覆盖置信椭圆、数据点或关键标签。
+- 所有图例文字仍为 Arial 7 pt、黑色、非粗体。
+
+#### Panel B — 分组水平数量条形图
+
+- 与 Panel A 的左右边界精确对齐。
+- 条形最终厚度至少 2.20 mm，以容纳 7 pt 数字标签并保留上下视觉留白。
+- Up/Down 使用不同的浅色填充，条内计数标签使用黑色 7 pt，不得使用白色文字。
+- 条形之间保留清晰间隔；不使用多余阴影或渐变。
+- 图例放在面板内部右侧的空白区，横坐标范围应预留足够空间，避免图例覆盖最长条形。
+- 条形长度和数字必须来自实际统计结果，不能因排版而改变数量。
+
+#### Panel C — 双半区富集气泡图
+
+- 将 Up-enriched 和 Down-enriched 结果放入同一个外框，左右或上下区域按原图逻辑组织；外框边界与 Panel A/B 的组合高度精确对应。
+- 中间使用黑色虚线分隔，线宽按结构线规范执行。
+- 通路名称放在气泡行下方并在各自区域内居中；长名称可换成两行，不能碰到边框或中间分隔线。
+- 图例放在外框内部左侧独立区域，并用黑色细线与主绘图区分开。
+- Count 空心圆符号与 p.adjust 色带共享同一水平中心轴。
+- Count 数字和 p.adjust 刻度数字共享同一左对齐坐标。
+- Count 与 p.adjust 标题共享同一水平中心轴。
+- 气泡大小映射到真实 Count 或指定统计量；颜色映射到真实 p.adjust。图例必须清楚标注映射含义。
+- 所有通路标签、数字和图例标题均为黑色 7 pt。
+
+### 6. 既有矢量 PDF 的测量、合并与纵向压缩
+
+本节仅用于确有需要压缩高度或拼接既有 PDF 的任务。应先复制原件并保存中间版本；优先采用不改变内容流的裁剪和等比例排版。只有在非等比例压缩不可避免时，才进行 PDF 内容流级别的几何补偿。
+
+#### 6.1 测量原始几何
+
+- 使用 pdfplumber 或等效工具读取每页尺寸和对象边界。
+- 提取每个面板的 x0、x1、top、bottom，以及矩形路径、面板字母、刻度文字和图例边界。
+- 将 PDF 页面坐标换算为 mm，并确认坐标原点方向和旋转页面处理方式。
+- 计算四条主要垂直边界轴：左列左/右边界、右列左/右边界；目标对齐误差不超过 0.1 mm。
+- 同时记录面板字母列、刻度列、图例符号和数字的对齐坐标。
+- 找到面板带之间的空白区域，优先通过 cropbox/crop 操作拆分，不要切断文字、刻度、误差线或数据对象。
+
+#### 6.2 PDF 面板合并
+
+- 使用 pypdf 或等效矢量 PDF 工具拆分、裁剪和合并页面。
+- 通过 Transformation 的 scale 与 translate 设置目标位置；保存每个面板的原始尺寸、缩放因子和位移量。
+- 合并后检查页面 MediaBox/CropBox、旋转方向、剪切路径和对象是否越界。
+- 不将页面整体转为 PNG 后再嵌入 PDF；合并结果必须保留原始矢量对象。
+
+#### 6.3 非等比例压缩的补偿
+
+当纵向缩放 sy 小于横向缩放 sx 时，直接压缩会使圆形变椭圆、文字变扁或变高、刻度标签间距漂移。必须在 PDF 内容流中进行有针对性的补偿，并在渲染后验证。
+
+**圆形路径补偿：**
+- 识别由一个 m 操作和四个 c 贝塞尔曲线段构成的圆形路径。
+- 仅当路径边界满足 |w − h| / max(w, h) < 0.05 时，将其作为圆形候选；还需排除明显为圆角矩形或其他闭合曲线的对象。
+- 以圆心 cx 为基准，对压缩前 x 坐标乘以 sy/sx，使最终横纵半径相等。
+- 只补偿已确认的圆形标记和圆形图例，不要改变气泡大小之间的相对统计关系。
+
+**文字矩阵补偿：**
+- 解析 q、Q、cm 图形状态栈和 BT/ET 文本对象，跟踪当前 CTM，识别水平文字与旋转 90° 的 y 轴标签。
+- 水平文字在文本矩阵中补偿纵向比例 sx/sy；旋转 90° 的文字按实际变换方向采用相反补偿 sy/sx。
+- 对每个文字对象计算最终渲染字号，再调整 Tf，使最终可见字号为 7.0 pt。
+- 不得只按原始 Tf 数值推断最终字号；必须结合 CTM、文本矩阵、页面缩放和旋转状态计算。
+- 保留字符编码、字距、字体资源和文本定位，不要把文字转曲或重建为位图。
+
+**TJ 多刻度间距补偿：**
+- 仅对水平文字对象中的 TJ 数组执行。
+- 仅当相邻标签间的大幅负向位移小于 −450 em-units 时，才考虑作为标签间距而不是普通字距。
+- 当 Tf 按比例 k = new_tf / orig_sz 改变时，大幅负向跳距可按 val/k + chars_since_jump × 556 × (1 − 1/k) 补偿。
+- 普通单词空格（约 −278 em-units）、小幅 kerning 和旋转文字不得应用该补偿。
+- 补偿后逐个核对刻度文字中心是否位于对应刻度线下方；不得只检查首尾标签。
+
+**柱形厚度补偿：**
+- 对确认属于水平计数条的矩形 re 路径，围绕垂直中心对称扩展，使最终厚度至少为 2.20 mm。
+- 不得改变条形长度、数据比例、计数值或其他矩形对象。
+- 检查条内 7 pt 黑色数字是否完整、居中，并与上下边缘保持足够间距。
+
+**旋转轴标签基线：**
+- 对上下堆叠的旋转 y 轴标签，先根据真实文字边界测量并调整基线。
+- 若布局与参考图一致，可将上方标签约 +5 pt、下方标签约 −8 pt 作为初始补偿值；必须以渲染结果为准，不能将其作为所有 PDF 的固定常数。
+
+#### 6.4 面板字母重排
+
+- 若旧面板字母需重新编号，先用白色不透明遮罩覆盖旧字母区域，再绘制新字母。
+- 新面板字母仍必须 Arial 7 pt、Regular、纯黑 #000000；不得采用 9.5 pt 粗体。
+- 新字母位置按统一面板字母列对齐，避免遮罩覆盖边框、数据或其他标注。
+
+### 7. 强制视觉检查循环
+
+每次合并或压缩后，必须将最终 PDF 渲染为 240–300 DPI PNG 预览，并逐项检查；不得只凭 PDF 元数据或代码执行成功就交付。
+
+检查项目：
+1. 页面总宽度精确为 160.0 mm；高度与内容匹配，没有异常空白或裁切。
+2. 四条主垂直边界轴对齐，误差不超过 0.1 mm。
+3. 面板字母、坐标轴、图例和刻度列对齐。
+4. 所有圆形和气泡在压缩后仍为真实圆形；没有被拉伸。
+5. 所有横排和旋转文字比例正常，字号最终为 7 pt，字距自然。
+6. 每个 x 轴刻度标签中心位于对应刻度线上。
+7. 条形厚度不低于 2.20 mm，数字完整可读，且文字为纯黑。
+8. Panel C 图例的符号中心、数字左边界和标题中心分别对齐。
+9. 面板边框、分隔线、箭头为黑色；数据点、色带和模块按参考图合理使用彩色。
+10. PDF 中文字可选择，矢量对象没有整体栅格化；SVG 与 PDF 视觉一致。
+11. 检查图例、标签、显著性标记、比例尺和图注是否被遮挡或裁切。
+12. 保存最终渲染预览和质检记录。
+
+### 8. 交付物与文件组织
+
+建议输出：
+- final/figure_composite_160mm.pdf：最终矢量 PDF。
+- final/figure_composite_160mm.svg：可编辑 SVG（若源对象支持）。
+- source/plot_composite.py 或相应 R 脚本。
+- source/verified_data.json、TSV 或 CSV。
+- source/pdf_geometry.tsv：原图对象和面板几何测量记录。
+- intermediate/：拆分、压缩和合并的中间 PDF。
+- qc/figure_preview_300dpi.png：最终预览图。
+- qc/figure_qc_report.md：尺寸、字体、边界、圆形、刻度和图例检查记录。
+- checksums.tsv：输入和最终输出的 SHA-256。
+
+不得删除原始数据、原始 PDF 或关键中间结果。文件命名应包含版本或日期，避免覆盖。
+
+### 9. 常见错误与规避
+
+- **TJ 字距误补偿：** 不要对 −150 至 −350 em-units 的普通 kerning 或单词空格应用标签间距补偿；Arial 普通空格约为 −278 em-units。
+- **UMAP 随机种子不一致：** R 和 Python 的 UMAP 实现、预处理和随机种子可能产生不同坐标；有原始 SVG 时优先提取原坐标。
+- **柱形过薄：** 低于 2.1 mm 容易让 7 pt 数字拥挤或裁切；本 Skill 统一要求最终厚度至少 2.20 mm。
+- **非等比例缩放：** 不得直接把压缩后的椭圆、变形文字当作最终结果；必须进行几何补偿和视觉检查。
+- **图例遮挡：** 不得为了缩短图高而让图例覆盖数据、置信椭圆、刻度或通路标签。
+- **颜色与文字混淆：** 彩色数据图形允许；所有文字始终纯黑。
+- **错误地“无损”描述：** PDF 内容流变换可能改变对象坐标和矩阵，不应声称字节级无损。应描述为保留矢量对象、文字和数据内容的矢量级编辑，并保留原件。
+
+### 10. 触发示例
+
+“用 omics-composite-figure 技能帮我重绘这个压缩包里的蛋白组结果图，宽度 160 mm、字号 7 pt，并合并到原图 PDF 上方。”
+
+---
+
+## English Version
+
+### 1. Purpose and Activation
+
+Use this skill to redraw, restyle, align, vertically compress, and compose publication-ready multi-panel omics figures from real analysis outputs, R objects, TSV/CSV files, SVGs, and existing vector PDFs. Typical panels include UMAP/PCA, DEG/DEP/DAP count bars, KEGG/GO enrichment bubbles, and panels merged with an existing manuscript PDF.
+
+Activate it when the user asks to:
+- Redraw omics figures from RDA/RDS, TSV, CSV, SVG, or archives.
+- Match new panels to an existing manuscript figure and merge them above or below existing panels.
+- Enforce exact 160 mm width, 7 pt typography, aligned borders, legends, and ticks.
+- Compress the vertical height of a vector PDF while compensating for fonts, circles, tick spacing, and bar thickness.
+- Deliver editable vector PDF/SVG together with plotting scripts, source data, and QC records.
+
+This skill does not replace statistical analysis. Counts, P values, enrichment results, UMAP coordinates, and group labels must come from actual input data or verifiable source vectors. Never alter scientific values for visual convenience.
+
+### 2. Mandatory Global Standards
+
+Apply this skill together with the repository Scientific Figure Standards. When rules conflict, the user's latest explicit instruction and the global figure standard take precedence.
+
+- **Final width:** exactly 160.0 mm unless the user confirms another journal-specific width.
+- **Font:** Arial.
+- **Font size:** 7.0 pt for every visible text element, including panel letters, titles, axes, ticks, legends, pathway names, data labels, and annotations.
+- **Weight:** Regular / normal / 400. Never bold. Panel letters must not use 9.5 pt bold.
+- **Text color:** pure black #000000 (RGB 0, 0, 0). Never use dark gray, light gray, white, or colored text. Count labels inside bars must also be black.
+- **Graphical colors:** use color for data points, group markers, bars, heatmaps, bubbles, tracks, and module fills when it carries information. Select colors from the closest repository example figures and sample actual HEX values. Do not convert an informative figure to monochrome or grayscale merely because text must be black.
+- **Structural lines:** axes, panel borders, dividers, and connectors are pure black #000000, normally 0.5 pt.
+- **Background:** white by default; avoid unnecessary dark backgrounds, shadows, and gradients.
+- **Vector output:** preserve vector paths and editable text in PDF/SVG. Never rasterize the whole figure and present it as vector output.
+- **Geometry:** vertical compression must not unintentionally distort fonts, circles, markers, or other geometric objects. Conventional Cartesian plotting panels follow the square-panel rule; UMAP and spatial embeddings preserve data geometry.
+
+### 3. Input Validation and Provenance
+
+Inspect all inputs before plotting. Identify formats, encodings, sample groups, contrasts, and figure origins.
+
+1. Extract archives into a separate working directory, handling UTF-8/GBK filenames without modifying the original archive.
+2. Prefer native R readers for RDA/RDS. Python may use compatible readers such as rdata. Record object names, dimensions, columns, row names, and data types.
+3. Validate TSV/CSV delimiters, encoding, missing values, duplicate rows, sample IDs, and numeric columns.
+4. For enrichment, recompute the hypergeometric test and Benjamini–Hochberg adjusted P values from the actual TERM2GENE, TERM2NAME, background set, and input gene set. Verify hit counts, GeneRatio, background size, P values, and p.adjust. Do not infer values from bubble size or color.
+5. When an original R SVG is available for UMAP/t-SNE, extract its point coordinates, layers, colors, and labels. Fit coordinate-to-page mappings from axis ticks if necessary. Do not rerun UMAP in Python without a scientific reason.
+6. Save verified data and coordinates to intermediate JSON/TSV and retain source files, checksums, conversion scripts, and parameters.
+7. Explicitly flag any value that cannot be verified. Never invent coordinates or statistics.
+
+### 4. Canvas, Typography, and Palette
+
+- Set the final figure width to exactly 160.0 mm. Let height follow the panel content; do not stretch panels to fill a page.
+- Use a white background and balanced outer margins.
+- For Matplotlib/PDF, prefer embedded TrueType fonts (pdf.fonttype = 42; ps.fonttype = 42). For SVG, preserve text objects (svg.fonttype = none).
+- Check PDF dimensions, font embedding/substitution, vector objects, and text selectability before delivery.
+- Preserve the original PDF, pre-compression PDF, intermediate PDFs, and final PDF. Never overwrite the only original.
+
+Reference palette starting points:
+- UMAP stage colors: coral terracotta #D6604D with pale coral fill #F5D4CE; sage teal #4B9A7C with pale green fill #CEE8DD; steel blue #4E80B4 with pale blue fill #D2E2F2.
+- UMAP marker colors may use #C94E3A, #3A8266, and #3B6D9E. Encode genotypes with different marker shapes (e.g. circles and triangles); use thin white marker edges (about 0.45 pt) only when needed to separate overlaps.
+- Up/down count bars: steel blue #7B9EC7 and sage green #A9CCB8. Count labels remain black, 7 pt; choose fills light enough for readable black text.
+- Enrichment p.adjust ramp: light sky blue #CFE3F7 to deep blue #19579C, with a clear continuous legend.
+- Structural borders, dividers, and arrows remain black.
+- Keep each treatment, genotype, tissue, or direction mapped to the same color across related panels.
+
+### 5. Multi-panel Layout on a Millimeter Grid
+
+Define panel positions, widths, heights, and gaps explicitly in millimeters using add_mm_axes or an equivalent helper.
+
+**Panel A — UMAP/PCA**
+- Align left and right borders exactly with Panel B and corresponding lower panels.
+- Preserve x/y data geometry for original UMAP coordinates. Do not stretch coordinates independently to fill the panel.
+- If x/y spans differ greatly, verify the original coordinates and SVG tick mapping first; adjust panel whitespace, panel dimensions, or displayed limits rather than distorting point geometry.
+- Use filled marker shapes for genotype (e.g. circles and triangles). Thin white marker edges (about 0.45 pt) may help separate overlapping points.
+- Place Genotype and Stage legends in unused whitespace without covering points, confidence ellipses, or key labels.
+- All legend text remains Arial 7 pt, black, and non-bold.
+
+**Panel B — Grouped Horizontal Count Bars**
+- Align its left and right borders exactly with Panel A.
+- Final bar thickness must be at least 2.20 mm to accommodate 7 pt labels with visible padding.
+- Use distinct pale fills for Up/Down. Count labels inside bars are black 7 pt, never white.
+- Keep clear gaps between bars; avoid shadows and gradients.
+- Place a compact legend in unused whitespace inside the right side of the panel. Reserve enough x-range so it does not overlap the longest bar.
+- Bar lengths and labels must reflect actual counts.
+
+**Panel C — Unified Dual-Half Enrichment Bubble Plot**
+- Combine Up-enriched and Down-enriched sets in one bordered box, preserving the source figure's intended organization. Align its total frame height exactly with the combined height of Panels A and B.
+- Use a black dashed divider at the center.
+- Center pathway names below each bubble row within their own region. Wrap long names onto two lines without touching borders or the divider.
+- Place the legend in a dedicated left strip, separated from the plotting area by a thin black line.
+- Align the centers of hollow Count circles and the p.adjust colorbar on the same horizontal axis.
+- Align Count integers and p.adjust tick labels to the same left x-coordinate.
+- Center the Count and p.adjust headings on the same horizontal axis.
+- Map bubble size to actual Count or another declared statistic and color to actual p.adjust. Label every mapping clearly.
+- All pathway names, numbers, and legend headings are black 7 pt.
+
+### 6. Measuring, Merging, and Vertically Compressing Existing Vector PDFs
+
+Use this section only when an existing PDF must be compressed or combined. Preserve an untouched original and all intermediate files. Prefer cropping and proportional layout without modifying content streams. Apply content-stream compensation only when non-uniform compression is unavoidable.
+
+#### 6.1 Measure Source Geometry
+
+- Use pdfplumber or an equivalent tool to inspect page dimensions and object bounding boxes.
+- Extract x0, x1, top, and bottom for plot frames, rectangle paths, panel letters, tick labels, and legends.
+- Convert PDF coordinates to millimeters and account for page rotation and coordinate-origin direction.
+- Measure the four main vertical border axes: left/right borders of both columns. Target alignment error is no greater than 0.1 mm.
+- Record panel-letter columns, tick columns, legend symbols, and number alignment axes.
+- Identify whitespace between panel bands and crop only where no text, ticks, error bars, or data objects are cut.
+
+#### 6.2 Merge PDF Panels
+
+- Use pypdf or an equivalent vector-PDF library to split, crop, and merge pages.
+- Apply Transformation scale and translate operations to place panels. Record each panel's original size, scale factors, and translation.
+- Check MediaBox/CropBox, page rotation, clipping paths, and out-of-page objects after merging.
+- Do not rasterize pages to PNG before embedding them. Preserve vector objects.
+
+#### 6.3 Compensate for Non-uniform Compression
+
+When vertical scale sy is smaller than horizontal scale sx, direct compression can turn circles into ellipses, distort text, and shift tick-label spacing. Apply targeted compensation in the PDF content stream and verify it visually.
+
+**Vector circles**
+- Detect candidate circle paths made of one m operation followed by four c Bezier segments.
+- Treat a path as a circle candidate only if |w − h| / max(w, h) < 0.05; exclude rounded rectangles and unrelated closed curves.
+- Around the circle center cx, pre-scale x coordinates by sy/sx so the final horizontal and vertical radii match.
+- Compensate only confirmed circular markers and legend circles. Do not alter relative bubble sizes that encode statistics.
+
+**Text matrices**
+- Parse q, Q, and cm graphics-state operations and BT/ET text objects; track the current CTM and distinguish horizontal text from 90-degree rotated y-axis labels.
+- For horizontal text, compensate the text-matrix vertical scale by sx/sy. For 90-degree rotated text, use the opposite compensation sy/sx according to the actual transform orientation.
+- Compute final rendered font size for each text object and adjust Tf so the visible final size is 7.0 pt.
+- Do not infer final font size from the raw Tf operand alone; include CTM, text matrix, page scaling, and rotation.
+- Preserve character encoding, spacing, font resources, and text placement. Do not outline or rasterize text.
+
+**TJ spacing for multiple tick labels**
+- Apply compensation only to horizontal text objects containing TJ arrays.
+- Consider a negative displacement a label-separation jump only when it is less than −450 em-units.
+- When Tf changes by k = new_tf / orig_sz, compensate a large negative jump using val/k + chars_since_jump × 556 × (1 − 1/k).
+- Do not apply this to normal word spaces (about −278 em-units), small kerning values, or rotated text.
+- After compensation, verify every tick-label center against its tick mark, not only the first and last labels.
+
+**Bar thickness**
+- For confirmed horizontal count-bar rectangle paths (re), expand symmetrically around the vertical center so final thickness is at least 2.20 mm.
+- Do not alter bar length, data proportions, count values, or unrelated rectangles.
+- Verify that black 7 pt count labels remain fully visible, centered, and padded from both edges.
+
+**Rotated-axis label baselines**
+- Measure actual text bounds before adjusting stacked rotated y-axis labels.
+- If the layout matches the source arrangement, approximately +5 pt for the upper label and −8 pt for the lower label may be used as initial offsets. Treat these as starting values only; verify the rendered result.
+
+#### 6.4 Re-letter Panels
+
+- When panel letters must be renumbered, cover the old letter with an opaque white mask, then draw the new letter.
+- New panel letters must remain Arial 7 pt, Regular, pure black #000000; never use 9.5 pt bold.
+- Align all new letters to the same panel-letter column. Do not cover borders, data, or other annotations.
+
+### 7. Mandatory Visual QC Loop
+
+Render every merged or compressed final PDF to a 240–300 DPI PNG preview and inspect it. Do not deliver based only on successful code execution or PDF metadata.
+
+Verify:
+1. Final page width is exactly 160.0 mm; height fits content without excessive whitespace or clipping.
+2. Four main vertical border axes align within 0.1 mm.
+3. Panel letters, axes, legends, and tick columns align.
+4. Circles and bubbles remain circular after compression.
+5. Horizontal and rotated text retain natural proportions, final 7 pt size, and natural spacing.
+6. Every x-axis tick label is centered beneath its tick.
+7. Bars are at least 2.20 mm thick; count labels are complete, legible, and pure black.
+8. Panel C legend symbol centers, number left edges, and title centers align.
+9. Structural borders/dividers/arrows are black; data marks and fills use appropriate reference-based colors.
+10. PDF text remains selectable and vector objects are not rasterized; SVG and PDF look consistent.
+11. No legend, label, significance mark, scale bar, or annotation is obscured or clipped.
+12. Save the final preview and a written QC report.
+
+### 8. Deliverables and File Organization
+
+Recommended outputs:
+- final/figure_composite_160mm.pdf — final vector PDF.
+- final/figure_composite_160mm.svg — editable SVG when supported by the source objects.
+- source/plot_composite.py or the corresponding R script.
+- source/verified_data.json, TSV, or CSV.
+- source/pdf_geometry.tsv — measured source-object and panel geometry.
+- intermediate/ — split, compressed, and merged PDFs.
+- qc/figure_preview_300dpi.png — final visual preview.
+- qc/figure_qc_report.md — dimensions, fonts, borders, circles, ticks, and legend checks.
+- checksums.tsv — SHA-256 for inputs and final outputs.
+
+Never delete raw data, original PDFs, or key intermediate files. Use versioned or dated filenames instead of overwriting.
+
+### 9. Common Failure Modes
+
+- **Incorrect TJ compensation:** Never apply label-spacing compensation to ordinary kerning or spaces around −150 to −350 em-units; a normal Arial space is about −278 em-units.
+- **UMAP seed mismatch:** R and Python implementations, preprocessing, and random seeds may yield different coordinates. Prefer extracting coordinates from the original SVG.
+- **Bars too thin:** Bars below 2.1 mm may crowd or clip 7 pt labels; this skill requires at least 2.20 mm final thickness.
+- **Non-uniform scaling:** Never accept visibly elliptical circles or distorted text after compression. Apply geometry compensation and inspect the output.
+- **Legend overlap:** Do not shorten figure height by allowing legends to cover data, confidence ellipses, ticks, or pathway labels.
+- **Color/text confusion:** Colored graphical elements are allowed; all text remains pure black.
+- **Overclaiming losslessness:** PDF content-stream transformations may change object coordinates and matrices. Do not claim byte-for-byte losslessness. Describe the operation as vector-preserving editing and retain the original.
+
+### 10. Example Trigger
+
+“Use the omics-composite-figure skill to redraw the proteomics figures in this archive at 160 mm width and 7 pt, then merge them above the existing figure PDF.”
