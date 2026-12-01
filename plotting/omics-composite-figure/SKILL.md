@@ -437,9 +437,9 @@ The command creates a timestamped output directory under project/figures/omics-c
 
 ### Current implementation boundaries
 
-The current engine redraws recognized source tables, exports editable per-panel PDF/SVG, stacks panels, proportionally scales a source PDF to the requested width, renders a preview, and reports detected font, size, text-color, page-width, and vector-drawing properties.
+The current engine redraws recognized source tables, exports editable per-panel PDF/SVG, stacks panels, safely trims detected outer whitespace from a single-page source PDF, proportionally scales it to the requested width, and renders a preview, and reports detected font, size, text-color, page-width, and vector-drawing properties.
 
-It does **not yet** perform arbitrary PDF content-stream surgery to non-uniformly compress existing figures, automatically rewrite fonts/colors inside a source PDF, infer raw numeric data from PDF appearance, semantically match arbitrary panel borders, or use visual AI to repair overlaps. The geometry-compensation formulas in this specification remain a controlled specialist procedure until they have dedicated regression fixtures and validated implementations. The engine reports these issues rather than silently claiming they were fixed.
+It can trim outer whitespace when a reliable content bounding box is detected, but it does **not yet** perform arbitrary PDF content-stream surgery to non-uniformly compress existing figures, automatically rewrite fonts/colors inside a source PDF, infer raw numeric data from PDF appearance, semantically match arbitrary panel borders, or use visual AI to repair overlaps. The geometry-compensation formulas in this specification remain a controlled specialist procedure until they have dedicated regression fixtures and validated implementations. The engine reports these issues rather than silently claiming they were fixed.
 
 A requested Arial font is not assumed to be installed. Supply --font-file with an Arial TTF/OTF file when needed. The QC report checks actual font names and warns when Matplotlib or the source PDF substituted another family. Do not describe a substituted font as Arial.
 
