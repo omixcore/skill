@@ -426,7 +426,7 @@ The command creates a timestamped output directory under project/figures/omics-c
 
 ### Currently supported automatic input handling
 
-- ZIP extraction with path-traversal, symlink, file-count, expanded-size, and compression-ratio checks.
+- ZIP and TAR/TAR.GZ/TGZ extraction with path-traversal, link/symlink, file-count, expanded-size, and ZIP compression-ratio checks.
 - RAR/7Z extraction through a locally installed 7z/7zz executable.
 - CSV, TSV, TXT, XLSX, and XLS tables.
 - Tabular RDA/RDS export through a local Rscript installation.
@@ -441,5 +441,5 @@ The current engine redraws recognized source tables, exports editable per-panel 
 
 It does **not yet** perform arbitrary PDF content-stream surgery to non-uniformly compress existing figures, automatically rewrite fonts/colors inside a source PDF, infer raw numeric data from PDF appearance, semantically match arbitrary panel borders, or use visual AI to repair overlaps. The geometry-compensation formulas in this specification remain a controlled specialist procedure until they have dedicated regression fixtures and validated implementations. The engine reports these issues rather than silently claiming they were fixed.
 
-A requested Arial font is not assumed to be installed. The QC report checks the actual font names in the produced PDF and warns when Matplotlib or the source PDF substituted another family. Do not describe a substituted font as Arial.
+A requested Arial font is not assumed to be installed. Supply --font-file with an Arial TTF/OTF file when needed. The QC report checks actual font names and warns when Matplotlib or the source PDF substituted another family. Do not describe a substituted font as Arial.
 
