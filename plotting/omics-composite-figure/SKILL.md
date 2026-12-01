@@ -76,7 +76,7 @@ description: Redraw, restyle, align, compress, and compose publication-grade mul
 
 - 左右边界与 Panel B 及下方对应列严格对齐。
 - 当展示原始 UMAP 坐标时，保持 x/y 数据几何比例，优先使用等比例显示；不得为了填满面板而独立拉伸坐标。
-- 如果 x/y 取值范围相差很大，应先检查原始坐标和 SVG 刻度映射，再通过调整绘图区留白、面板尺寸或坐标范围解决；只有在有明确数据依据且不改变点间几何关系时才可变换显示范围。
+- 如果原始 x/y 轴跨度相差超过 3 倍，先检查原始坐标和 SVG 刻度映射，并将其标记为需复核；不得默认独立缩放。优先通过调整绘图区留白、面板尺寸或显示范围解决。只有原始图本身采用独立轴缩放、且有明确数据依据时，才可复现该显示方式，并在质检记录中说明。
 - 使用填充点形编码基因型，例如圆形和三角形；点边框可使用细白线（约 0.45 pt）辅助区分重叠点。
 - Genotype、Stage 等图例放置在空白区域，不能覆盖置信椭圆、数据点或关键标签。
 - 所有图例文字仍为 Arial 7 pt、黑色、非粗体。
@@ -137,6 +137,7 @@ description: Redraw, restyle, align, compress, and compose publication-grade mul
 - 水平文字在文本矩阵中补偿纵向比例 sx/sy；旋转 90° 的文字按实际变换方向采用相反补偿 sy/sx。
 - 对每个文字对象计算最终渲染字号，再调整 Tf，使最终可见字号为 7.0 pt。
 - 不得只按原始 Tf 数值推断最终字号；必须结合 CTM、文本矩阵、页面缩放和旋转状态计算。
+- 彩色框注释、上下标和紧凑图例刻度应逐个检查边界；调整字号后不能溢出、重叠或改变上下标语义。
 - 保留字符编码、字距、字体资源和文本定位，不要把文字转曲或重建为位图。
 
 **TJ 多刻度间距补偿：**
@@ -275,7 +276,7 @@ Define panel positions, widths, heights, and gaps explicitly in millimeters usin
 **Panel A — UMAP/PCA**
 - Align left and right borders exactly with Panel B and corresponding lower panels.
 - Preserve x/y data geometry for original UMAP coordinates. Do not stretch coordinates independently to fill the panel.
-- If x/y spans differ greatly, verify the original coordinates and SVG tick mapping first; adjust panel whitespace, panel dimensions, or displayed limits rather than distorting point geometry.
+- If the raw x/y spans differ by more than 3-fold, flag the panel for review and verify the original coordinates and SVG tick mapping. Do not independently rescale the axes by default; first adjust panel whitespace, panel dimensions, or displayed limits. Reproduce independent axis scaling only when it is present in the source figure and scientifically justified, and document the exception.
 - Use filled marker shapes for genotype (e.g. circles and triangles). Thin white marker edges (about 0.45 pt) may help separate overlapping points.
 - Place Genotype and Stage legends in unused whitespace without covering points, confidence ellipses, or key labels.
 - All legend text remains Arial 7 pt, black, and non-bold.
@@ -334,6 +335,7 @@ When vertical scale sy is smaller than horizontal scale sx, direct compression c
 - For horizontal text, compensate the text-matrix vertical scale by sx/sy. For 90-degree rotated text, use the opposite compensation sy/sx according to the actual transform orientation.
 - Compute final rendered font size for each text object and adjust Tf so the visible final size is 7.0 pt.
 - Do not infer final font size from the raw Tf operand alone; include CTM, text matrix, page scaling, and rotation.
+- Inspect colored-box annotations, subscripts/superscripts, and compact legend ticks individually after resizing; prevent overflow or collisions and preserve scientific notation.
 - Preserve character encoding, spacing, font resources, and text placement. Do not outline or rasterize text.
 
 **TJ spacing for multiple tick labels**
