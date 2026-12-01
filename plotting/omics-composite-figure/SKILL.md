@@ -129,16 +129,16 @@ description: Redraw, restyle, align, compress, and compose publication-grade mul
 **圆形路径补偿：**
 - 识别由一个 m 操作和四个 c 贝塞尔曲线段构成的圆形路径。
 - 仅当路径边界满足 |w − h| / max(w, h) < 0.05 时，将其作为圆形候选；还需排除明显为圆角矩形或其他闭合曲线的对象。
-- 以圆心 cx 为基准，对压缩前 x 坐标乘以 sy/sx，使最终横纵半径相等。
-- 只补偿已确认的圆形标记和圆形图例，不要改变气泡大小之间的相对统计关系。
+- 当前引擎以横向缩放 sx 为圆形目标尺度：以圆心为基准，预先将路径 y 坐标乘以 sx/sy，再应用页面缩放，使最终圆形直径与横向版面尺度一致。
+- 只补偿确认的四段闭合三次贝塞尔圆形路径；不要将椭圆、圆角矩形或其他闭合曲线误判为圆，也不要改变气泡大小之间的相对统计关系。
+- 该实现仅处理当前 CTM 为 identity 的路径；嵌套 cm、剪切路径和无法确认的曲线必须跳过并报告。
 
 **文字矩阵补偿：**
-- 解析 q、Q、cm 图形状态栈和 BT/ET 文本对象，跟踪当前 CTM，识别水平文字与旋转 90° 的 y 轴标签。
-- 水平文字在文本矩阵中补偿纵向比例 sx/sy；旋转 90° 的文字按实际变换方向采用相反补偿 sy/sx。
-- 对每个文字对象计算最终渲染字号，再调整 Tf，使最终可见字号为 7.0 pt。
-- 不得只按原始 Tf 数值推断最终字号；必须结合 CTM、文本矩阵、页面缩放和旋转状态计算。
-- 彩色框注释、上下标和紧凑图例刻度应逐个检查边界；调整字号后不能溢出、重叠或改变上下标语义。
-- 保留字符编码、字距、字体资源和文本定位，不要把文字转曲或重建为位图。
+- 当前引擎解析 BT/ET 和 Tm，并处理无显式 Tm 的文本对象；对未处于嵌套 cm 的文字矩阵应用一般二维矩阵补偿，因此水平文字和 90° 旋转标签均可保持字形比例。
+- 在横向尺度为目标的模式下，文本矩阵线性部分按行分别乘以 sx/sx 与 sx/sy 的逆补偿因子；keep-size 模式以 1.0 为目标字号比例。文本平移位置仍按页面变换移动。
+- 当前实现不修改 Tf，也不把文字转曲或栅格化；因此不需要对原始 TJ 字符间距数值再作二次补偿。若未来更改 Tf，必须重新实现并验证 TJ 的标签间距补偿。
+- 嵌套 cm 下的文字对象会跳过并在 QC 报告中提示；不得声称这类文字已被补偿。
+- 彩色框注释、上下标和紧凑图例刻度仍需通过最终预览检查；保持字符编码、字体资源和文本可选择性。
 
 **TJ 多刻度间距补偿：**
 - 仅对水平文字对象中的 TJ 数组执行。
@@ -148,19 +148,43 @@ description: Redraw, restyle, align, compress, and compose publication-grade mul
 - 补偿后逐个核对刻度文字中心是否位于对应刻度线下方；不得只检查首尾标签。
 
 **柱形厚度补偿：**
-- 对确认属于水平计数条的矩形 re 路径，围绕垂直中心对称扩展，使最终厚度至少为 2.20 mm。
-- 不得改变条形长度、数据比例、计数值或其他矩形对象。
-- 检查条内 7 pt 黑色数字是否完整、居中，并与上下边缘保持足够间距。
+- 这是目标功能规范，当前引擎尚未实现自动矩形条厚度修复。
+- 当前仅对简单水平/垂直 m/l 描边路径调整线宽；非轴向描边、曲线描边、矩形边框和空心圆描边厚度会在 QC 中提示，不得误报为已修复。
+- 柱形厚度自动修复仍需单独开发，并且不得改变条形长度、数据比例或计数值。
 
 **旋转轴标签基线：**
 - 对上下堆叠的旋转 y 轴标签，先根据真实文字边界测量并调整基线。
 - 若布局与参考图一致，可将上方标签约 +5 pt、下方标签约 −8 pt 作为初始补偿值；必须以渲染结果为准，不能将其作为所有 PDF 的固定常数。
+
+
 
 #### 6.4 面板字母重排
 
 - 若旧面板字母需重新编号，先用白色不透明遮罩覆盖旧字母区域，再绘制新字母。
 - 新面板字母仍必须 Arial 7 pt、Regular、纯黑 #000000；不得采用 9.5 pt 粗体。
 - 新字母位置按统一面板字母列对齐，避免遮罩覆盖边框、数据或其他标注。
+
+#### 6.5 当前引擎的实际实现范围
+
+命令：
+
+~~~bash
+paperpipe figure compensate --project ./my_project --input ./source.pdf --target-width-mm 160 --target-height-mm 85 --text-mode keep-size
+~~~
+
+当前已实现并通过回归测试的部分：
+- 保留 PDF 矢量内容，不将整页栅格化。
+- 补偿未处于嵌套 cm 的文字矩阵，包括水平文字、旋转 90° 标签，以及未显式提供 Tm 的文本对象。
+- 识别当前 CTM 为 identity 的四段闭合三次贝塞尔圆形路径，并以横向缩放 sx 为目标尺度补偿。
+- 对简单水平/垂直 m/l 描边路径调整线宽。
+- 输出 PDF、300 DPI 预览、QC 报告、JSON manifest 和 SHA-256 校验和；保留原始文件。
+
+当前明确限制：
+- 非等比例缩放时，含图片、Form XObject、Pattern、Shading 或 inline image 的页面默认拒绝处理；只有用户明确允许未补偿对象被拉伸时才继续。
+- 页面旋转、非默认 UserUnit、注释页面不支持。
+- 嵌套 cm 下的文字和圆形、剪切路径、非轴向描边、空心圆描边厚度不做自动修复。
+- 尚未实现 Tf/TJ 改写、柱形厚度修复、任意面板边框自动对齐、多列智能布局和视觉 AI 纠错。
+- 每次运行都必须人工检查最终预览；软件 QC 不能代替视觉审查。
 
 ### 7. 强制视觉检查循环
 
@@ -327,32 +351,52 @@ When vertical scale sy is smaller than horizontal scale sx, direct compression c
 **Vector circles**
 - Detect candidate circle paths made of one m operation followed by four c Bezier segments.
 - Treat a path as a circle candidate only if |w − h| / max(w, h) < 0.05; exclude rounded rectangles and unrelated closed curves.
-- Around the circle center cx, pre-scale x coordinates by sy/sx so the final horizontal and vertical radii match.
+- The implemented engine uses the horizontal scale sx as the target circle size: around the circle center, pre-scale y coordinates by sx/sy before the page scale so the final horizontal and vertical radii match.
 - Compensate only confirmed circular markers and legend circles. Do not alter relative bubble sizes that encode statistics.
 
 **Text matrices**
-- Parse q, Q, and cm graphics-state operations and BT/ET text objects; track the current CTM and distinguish horizontal text from 90-degree rotated y-axis labels.
-- For horizontal text, compensate the text-matrix vertical scale by sx/sy. For 90-degree rotated text, use the opposite compensation sy/sx according to the actual transform orientation.
-- Compute final rendered font size for each text object and adjust Tf so the visible final size is 7.0 pt.
-- Do not infer final font size from the raw Tf operand alone; include CTM, text matrix, page scaling, and rotation.
-- Inspect colored-box annotations, subscripts/superscripts, and compact legend ticks individually after resizing; prevent overflow or collisions and preserve scientific notation.
-- Preserve character encoding, spacing, font resources, and text placement. Do not outline or rasterize text.
+- The current engine parses BT/ET and Tm, including text objects without an explicit Tm. It applies a general 2D text-matrix correction, which preserves horizontal and 90-degree rotated glyph proportions when the text object is not inside a nested cm transformation.
+- With horizontal scale as the target, the text-matrix linear components are inversely compensated against sx and sy; keep-size mode uses a target glyph scale of 1.0. Text origins continue to follow the page transform.
+- The current implementation does not modify Tf and does not outline or rasterize text. TJ displacements are therefore carried through the compensated text matrix; do not apply a second TJ correction. If Tf is changed in a future implementation, TJ spacing must be re-derived and regression-tested.
+- Text objects under nested cm transformations are skipped and reported. Do not claim they have been compensated.
+- Inspect colored-box annotations, subscripts/superscripts, and compact legend ticks in the final preview; preserve character encoding, font resources, and selectable text.
 
 **TJ spacing for multiple tick labels**
-- Apply compensation only to horizontal text objects containing TJ arrays.
-- Consider a negative displacement a label-separation jump only when it is less than −450 em-units.
-- When Tf changes by k = new_tf / orig_sz, compensate a large negative jump using val/k + chars_since_jump × 556 × (1 − 1/k).
-- Do not apply this to normal word spaces (about −278 em-units), small kerning values, or rotated text.
-- After compensation, verify every tick-label center against its tick mark, not only the first and last labels.
+- The current engine does not rewrite Tf or TJ operands; the compensated text matrix also transforms text advances and TJ displacements.
+- If a future implementation changes Tf, only consider large negative label-separation jumps below −450 em-units for TJ compensation.
+- Never compensate normal word spaces (about −278 em-units), small kerning values, or rotated text.
+- After any spacing adjustment, verify every tick-label center against its tick mark, not only the first and last labels.
 
 **Bar thickness**
-- For confirmed horizontal count-bar rectangle paths (re), expand symmetrically around the vertical center so final thickness is at least 2.20 mm.
-- Do not alter bar length, data proportions, count values, or unrelated rectangles.
-- Verify that black 7 pt count labels remain fully visible, centered, and padded from both edges.
+- Automatic rectangle-bar thickness repair is a target requirement and is not yet implemented in the engine.
+- The current implementation adjusts line width only for simple horizontal/vertical m/l stroked paths. Non-axis strokes, curved strokes, rectangle borders, and outlined-circle stroke widths are reported in QC rather than described as repaired.
+- Bar-thickness repair requires a separate implementation and must not change bar length, data proportions, or count values.
 
 **Rotated-axis label baselines**
 - Measure actual text bounds before adjusting stacked rotated y-axis labels.
 - If the layout matches the source arrangement, approximately +5 pt for the upper label and −8 pt for the lower label may be used as initial offsets. Treat these as starting values only; verify the rendered result.
+
+#### 6.5 Implemented Engine Scope
+
+Run:
+
+~~~bash
+paperpipe figure compensate --project ./my_project --input ./source.pdf --target-width-mm 160 --target-height-mm 85 --text-mode keep-size
+~~~
+
+Implemented and regression-tested:
+- Retains PDF vector content; the page is not rasterized.
+- Compensates text matrices outside nested cm transformations, including horizontal text, 90-degree rotated labels, and text objects without an explicit Tm.
+- Detects closed four-cubic Bézier circles under an identity CTM and compensates them using the horizontal scale sx as the target size.
+- Adjusts stroke width for simple horizontal/vertical m/l paths.
+- Writes a new PDF, 300 DPI preview, QC report, JSON manifest, and SHA-256 checksums while preserving the source file.
+
+Explicit limitations:
+- During non-uniform scaling, pages containing images, Form XObjects, patterns, shadings, or inline images are rejected by default. They can proceed only when the user explicitly permits those objects to remain uncompensated.
+- Rotated pages, non-default UserUnit, and pages with annotations are unsupported.
+- Text/circles under nested cm transformations, clipping paths, non-axis-aligned strokes, and the stroke thickness of outlined circles are not automatically repaired.
+- Tf/TJ rewriting, bar-thickness repair, arbitrary panel-border alignment, intelligent multi-column layout, and visual-AI correction are not yet implemented.
+- Inspect every final preview manually; software QC does not replace visual review.
 
 #### 6.4 Re-letter Panels
 
