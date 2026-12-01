@@ -13,6 +13,7 @@ A curated collection of reusable standards and workflows for scientific writing,
 ## Visualization
 
 - [Scientific Figure Standards](plotting/figure-standards.md) — mandatory Arial 7 pt regular black typography, 0.5 pt structural lines, editable PDF/SVG output, and reference-driven color palettes.
+- [Omics Composite Figure](plotting/omics-composite-figure/SKILL.md) — exact 160 mm multi-panel omics figure layout, UMAP/count/enrichment composition, vector-PDF merging, geometric compensation, and visual QC.
 - [Plotting Reference Gallery](plotting/references/README.md) — workflow and architecture figure references with palette and layout notes.
 - [Gene Family Analysis Figure Gallery](genomics/gene-family-analysis/examples/README.md) — scientific plotting examples for phylogeny, motifs, promoter elements, synteny, Ka/Ks, PPI, and expression heatmaps.
 
