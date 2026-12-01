@@ -406,3 +406,40 @@ Never delete raw data, original PDFs, or key intermediate files. Use versioned o
 ### 10. Example Trigger
 
 “Use the omics-composite-figure skill to redraw the proteomics figures in this archive at 160 mm width and 7 pt, then merge them above the existing figure PDF.”
+
+
+## Executable implementation / 可执行实现状态
+
+### Current CLI entry point
+
+When the Paper Pipeline engine is installed with the figure extra, run:
+
+~~~bash
+pip install -e "./engine[figures]"
+paperpipe figure run --project ./my_project --input ./results.zip
+paperpipe figure run --project ./my_project --input ./results.zip --reference-pdf ./original_figure.pdf --position above
+paperpipe figure run --project ./my_project --input ./differential_results.tsv
+paperpipe figure run --project ./my_project --input ./original_figure.pdf
+~~~
+
+The command creates a timestamped output directory under project/figures/omics-composite-figure/ unless a managed output directory is specified. It produces individual panel PDF/SVG files, a composed 160 mm PDF, a 300 DPI preview, a QC report, a JSON manifest, checksums, and a delivery ZIP.
+
+### Currently supported automatic input handling
+
+- ZIP extraction with path-traversal, symlink, file-count, expanded-size, and compression-ratio checks.
+- RAR/7Z extraction through a locally installed 7z/7zz executable.
+- CSV, TSV, TXT, XLSX, and XLS tables.
+- Tabular RDA/RDS export through a local Rscript installation.
+- Single-page vector PDF inspection and proportional vector composition.
+- Column-name-based classification for volcano, enrichment bubble, UMAP/PCA scatter, heatmap, and count-bar panels.
+- Unknown or ambiguous tables are inventoried but are not plotted by guessing.
+- If multiple PDFs are present, specify --reference-pdf. Multi-page reference PDFs must be split and the intended figure page selected before composition.
+
+### Current implementation boundaries
+
+The current engine redraws recognized source tables, exports editable per-panel PDF/SVG, stacks panels, proportionally scales a source PDF to the requested width, renders a preview, and reports detected font, size, text-color, page-width, and vector-drawing properties.
+
+It does **not yet** perform arbitrary PDF content-stream surgery to non-uniformly compress existing figures, automatically rewrite fonts/colors inside a source PDF, infer raw numeric data from PDF appearance, semantically match arbitrary panel borders, or use visual AI to repair overlaps. The geometry-compensation formulas in this specification remain a controlled specialist procedure until they have dedicated regression fixtures and validated implementations. The engine reports these issues rather than silently claiming they were fixed.
+
+A requested Arial font is not assumed to be installed. The QC report checks the actual font names in the produced PDF and warns when Matplotlib or the source PDF substituted another family. Do not describe a substituted font as Arial.
+
