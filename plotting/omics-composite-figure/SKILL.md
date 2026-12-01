@@ -148,9 +148,9 @@ description: Redraw, restyle, align, compress, and compose publication-grade mul
 - 补偿后逐个核对刻度文字中心是否位于对应刻度线下方；不得只检查首尾标签。
 
 **柱形厚度补偿：**
-- 这是目标功能规范，当前引擎尚未实现自动矩形条厚度修复。
-- 当前仅对简单水平/垂直 m/l 描边路径调整线宽；非轴向描边、曲线描边、矩形边框和空心圆描边厚度会在 QC 中提示，不得误报为已修复。
-- 柱形厚度自动修复仍需单独开发，并且不得改变条形长度、数据比例或计数值。
+- 当前引擎对单个填充的长条矩形（re 或四角 m/l 路径）使用保守几何启发式：宽高比至少 4、最终宽度至少 4 mm，且缩放后厚度低于 2.20 mm 时，以垂直中心为轴扩展到最终厚度至少 2.20 mm。
+- 不改变条形长度、数据比例、计数值或中心位置；矩形若同时描边，描边厚度仍可能改变并会在 QC 中报告。
+- 该启发式不能判断每个矩形的生物学语义，可能将细长的背景条或色带也识别为柱形；必须检查预览中的重叠、间距和图例。
 
 **旋转轴标签基线：**
 - 对上下堆叠的旋转 y 轴标签，先根据真实文字边界测量并调整基线。
@@ -368,9 +368,9 @@ When vertical scale sy is smaller than horizontal scale sx, direct compression c
 - After any spacing adjustment, verify every tick-label center against its tick mark, not only the first and last labels.
 
 **Bar thickness**
-- Automatic rectangle-bar thickness repair is a target requirement and is not yet implemented in the engine.
-- The current implementation adjusts line width only for simple horizontal/vertical m/l stroked paths. Non-axis strokes, curved strokes, rectangle borders, and outlined-circle stroke widths are reported in QC rather than described as repaired.
-- Bar-thickness repair requires a separate implementation and must not change bar length, data proportions, or count values.
+- The engine applies a conservative geometric heuristic to a single filled long rectangle (re or four-corner m/l path): aspect ratio at least 4, final width at least 4 mm, and final thickness below 2.20 mm. Such a rectangle is expanded around its vertical centre to at least 2.20 mm final thickness.
+- Bar length, data proportions, count values, and centre position are retained. If the rectangle is also stroked, stroke thickness may still change and is reported in QC.
+- This heuristic cannot infer the biological meaning of every rectangle; a thin background band or color strip may also qualify. Inspect the preview for collisions, gaps, and legend interference.
 
 **Rotated-axis label baselines**
 - Measure actual text bounds before adjusting stacked rotated y-axis labels.
