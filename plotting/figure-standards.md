@@ -14,6 +14,7 @@
 - **文字颜色**：纯黑色 **`#000000`**（RGB 0, 0, 0），不得使用深灰、浅灰或其他彩色替代。
 - **适用范围**：总标题、分面标题、坐标轴标题、刻度数字、图例标题与条目、数据标签、基因/物种名称、节点标签、显著性标记、统计注释、比例尺文字及图内其他说明均为 Arial 7 pt Regular；子图编号/面板标签（A、B、C……）为大写 Arial Bold 10 pt。
 - **小标题与图注**：统计图、结果图和复合图子面板默认省略图内小标题及可由图注说明的分面标题。保留大写面板编号（A、B、C……）、必要的坐标轴名称、单位、刻度、图例和组别标签。模式图、机制图可保留帮助读者理解结构或过程的简短小标题，图内节点、步骤和箭头仅用简洁标注。图注按面板编号逐一说明各面板展示什么，并在适用时交代样本或处理、对比方向、符号和颜色含义、样本量及统计信息，使读者能够独立读懂图。
+- **表格样式**：使用三线表，仅保留顶线、表头下方横线和底线，省略竖线和其余网格线。表头和表体均不填充背景色。首行表头用黑体加粗，文字为纯黑。
 - **字体层级**：子图编号/面板标签是唯一默认字号与字重例外，必须使用大写字母、Arial Bold、10 pt；其余文字不通过加粗、彩色文字或随意放大字号制造层级。确有必要时，仅按规范使用斜体（例如期刊要求的基因/物种命名），其余仍保持 Arial、7 pt、非粗体和纯黑。
 - **禁止遗漏**：`theme()`、全局 rcParams 或默认主题设置不一定能覆盖 `geom_text()`、`annotate()`、树标签、网络节点标签、热图注释和第三方绘图函数单独生成的文字。必须逐层检查并显式设置文字颜色、字号和字重；面板编号必须单独显式设为 10 pt Bold，不能被 7 pt 全局主题覆盖。
 
@@ -185,6 +186,7 @@ Every visible text element must follow the same settings. Do not rely on a globa
 - **Text color:** Pure black, **`#000000`** (RGB 0, 0, 0). Do not substitute dark gray, light gray, or other colors.
 - **Scope:** Main titles, facet titles, axis titles, tick labels, legend titles and entries, data labels, gene/species names, node labels, significance marks, statistical annotations, scale-bar text, and all other non-panel-label text are Arial 7 pt Regular. Panel identifiers/letters (A, B, C, …) are uppercase Arial Bold at 10 pt.
 - **Subtitles and figure legends:** Omit in-panel subtitles and facet headings that can be explained in the figure legend by default in statistical, results, and composite figures. Retain uppercase panel letters (A, B, C, …), essential axis labels, units, ticks, keys, and group labels. Schematics and mechanistic diagrams may use short headings that clarify structure or process. Keep their node, step, and arrow labels concise. Describe each panel in the figure legend in panel-letter order and define the samples or treatments, comparison direction, symbols and colors, sample size, and statistical details as applicable so the figure can be interpreted independently.
+- **Table style:** Use three horizontal rules only: the top rule, the rule below the header, and the bottom rule. Omit vertical rules and other gridlines. Leave all cells unshaded. Set the first-row header in bold black sans-serif type (Heiti for Chinese text).
 - **Hierarchy:** Panel identifiers are the sole default typography exception: uppercase Arial Bold, 10 pt. Establish all other hierarchy through position, spacing, and layout rather than bold, colored text, or arbitrary font enlargement. Italics may be used only when required by scientific nomenclature or journal style; other text remains Arial, 7 pt, non-bold, and black.
 - **No missed layers:** A global theme or rcParams may not override text created by `geom_text()`, `annotate()`, tree-label functions, network labels, heatmap annotations, or third-party plotting functions. Explicitly inspect and set the color, size, and weight of each text layer.
 
