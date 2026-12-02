@@ -225,7 +225,7 @@ paperpipe figure compensate --project ./my_project --input ./source.pdf --target
 - 页面旋转、非默认 UserUnit、注释页面不支持。
 - 嵌套 cm 下的文字和圆形、剪切路径、非轴向描边、空心圆描边厚度不做自动修复。
 - 柱厚分类仍是几何启发式，可能误扩展非柱形背景条带；必须检查误判、重叠和图例间距。
-- 尚未实现 Tf/TJ 操作数重写、内部坐标轴/基线自动识别与匹配、图例方块独立补偿、任意 ContentStream 文字/箭头/图标增删及语义级图标复用。多源 PDF/SVG/PNG/表格拼图、毫米网格面板外框对齐、10 pt 粗体面板编号和 160 mm × ≤247 mm 尺寸约束已有 CLI MVP。
+- 尚未实现 Tf/TJ 操作数重写、内部坐标轴/基线自动识别与匹配、语义级图例方块识别、任意 ContentStream 文字/箭头/图标增删及语义级图标复用。小型近似正方形路径已有几何启发式补偿，但可能作用于非图例方形标记。多源 PDF/SVG/PNG/表格拼图、毫米网格面板外框对齐、10 pt 粗体面板编号和 160 mm × ≤247 mm 尺寸约束已有 CLI MVP。
 - 每次运行都必须人工检查最终预览；软件 QC 不能代替视觉审查。
 
 #### 6.6 矢量 PDF 精细编辑（Surgical Vector Editing）
@@ -464,7 +464,7 @@ Explicit limitations:
 - During non-uniform scaling, pages containing images, Form XObjects, patterns, shadings, or inline images are rejected by default. They can proceed only when the user explicitly permits those objects to remain uncompensated.
 - Rotated pages, non-default UserUnit, and pages with annotations are unsupported.
 - Text/circles under nested cm transformations, clipping paths, non-axis-aligned strokes, and the stroke thickness of outlined circles are not automatically repaired.
-- Bar-thickness classification remains heuristic and may expand non-bar rectangles; inspect false positives, overlap, and legend spacing. The CLI now supports mixed PDF/SVG/raster/table assembly on an explicit millimeter grid, row/column panel-frame alignment, uppercase 10 pt bold panel labels, and the 160 mm × ≤247 mm page constraint. It does not yet detect internal plot axes/baselines, recolor imported source artwork, rewrite Tf/TJ operands, compensate legend squares, or perform arbitrary ContentStream text/arrow/icon editing.
+- Bar-thickness classification remains heuristic and may expand non-bar rectangles; inspect false positives, overlap, and legend spacing. The CLI now supports mixed PDF/SVG/raster/table assembly on an explicit millimeter grid, row/column panel-frame alignment, uppercase 10 pt bold panel labels, and the 160 mm × ≤247 mm page constraint. It does not yet detect internal plot axes/baselines, recolor imported source artwork, rewrite Tf/TJ operands, semantically identify legend squares (a conservative small-square marker geometry heuristic is available), or perform arbitrary ContentStream text/arrow/icon editing.
 - Inspect every final preview manually; software QC does not replace visual review.
 
 #### 6.4 Re-letter Panels
