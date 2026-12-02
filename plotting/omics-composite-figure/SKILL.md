@@ -456,14 +456,14 @@ Implemented and regression-tested:
 - Retains PDF vector content; the page is not rasterized.
 - Compensates text matrices outside nested cm transformations, including horizontal text, 90-degree rotated labels, and text objects without an explicit Tm.
 - Detects closed four-cubic Bézier circles under an identity CTM and compensates them using the horizontal scale sx as the target size.
-- Adjusts stroke width for simple horizontal/vertical m/l paths.
+- Adjusts stroke width for simple collinear m/l paths, including diagonal straight segments, using the transformed path-normal scale.
 - Applies a conservative bar-thickness heuristic to qualifying long filled rectangles, targeting at least 2.20 mm final thickness; false positives must be checked manually.
 - Writes a new PDF, 300 DPI preview, QC report, JSON manifest, and SHA-256 checksums while preserving the source file.
 
 Explicit limitations:
 - During non-uniform scaling, pages containing images, complex/unsupported Form XObjects, patterns, shadings, or inline images are rejected by default. Simple self-contained Form XObjects are compensated only when their invocation CTMs are axis-aligned or 90-degree rotations. Unsupported resources can proceed only when the user explicitly permits them to remain uncompensated.
 - Rotated pages, non-default UserUnit, and pages with annotations are unsupported.
-- Text/circles under nested cm transformations, clipping paths, non-axis-aligned strokes, and the stroke thickness of outlined circles are not automatically repaired.
+- Text/circles under unsupported nested cm transformations, clipping paths, curved or non-collinear strokes, and the stroke thickness of outlined circles are not automatically repaired.
 - Bar-thickness classification remains heuristic and may expand non-bar rectangles; inspect false positives, overlap, and legend spacing. The CLI now supports mixed PDF/SVG/raster/table assembly on an explicit millimeter grid, row/column panel-frame alignment, uppercase 10 pt bold panel labels, and the 160 mm × ≤247 mm page constraint. It does not yet detect internal plot axes/baselines, recolor imported source artwork, rewrite Tf/TJ operands, semantically identify legend squares (a conservative small-square marker geometry heuristic is available), or perform arbitrary ContentStream text/arrow/icon editing.
 - Inspect every final preview manually; software QC does not replace visual review.
 
