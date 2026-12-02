@@ -6,7 +6,7 @@ A curated collection of reusable standards and workflows for scientific writing,
 
 - [De-AI Writing Skill](writing/de-ai-writing/SKILL.md) — diagnose and improve formulaic, stiff, generic, or translation-like Chinese and English writing while preserving author voice and factual integrity.
 - [AI-assisted Academic Editing](writing/ai-assisted-academic-editing.md) — academic language editing, authorial voice, scientific fidelity, and responsible AI-assisted writing.
-- [Reference Verification](writing/reference-verification.md) — verify reference authenticity and whether each source supports the specific claim.
+- [Reference Verification](writing/reference-verification.md) — verify reference authenticity and claim support; default targets: 45+ references for research articles and 80+ for reviews.
 - [Author Information](writing/author-information.md) — author names, affiliations, and contributor information.
 - [Funding and Conflict Statements](writing/funding-conflict-statements.md) — funding and competing-interest statements.
 
