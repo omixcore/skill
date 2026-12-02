@@ -221,7 +221,7 @@ paperpipe figure compensate --project ./my_project --input ./source.pdf --target
 - 输出 PDF、300 DPI 预览、QC 报告、JSON manifest 和 SHA-256 校验和；保留原始文件。
 
 当前明确限制：
-- 非等比例缩放时，含图片、Form XObject、Pattern、Shading 或 inline image 的页面默认拒绝处理；只有用户明确允许未补偿对象被拉伸时才继续。
+- 非等比例缩放时，含图片、复杂/无法安全处理的 Form XObject、Pattern、Shading 或 inline image 的页面默认拒绝处理；简单且无嵌套资源的 Form XObject，仅在调用 CTM 为轴对齐或 90° 旋转时进行补偿。只有用户明确允许未补偿对象被拉伸时，才允许不支持的对象继续处理。
 - 页面旋转、非默认 UserUnit、注释页面不支持。
 - 嵌套 cm 下的文字和圆形、剪切路径、非轴向描边、空心圆描边厚度不做自动修复。
 - 柱厚分类仍是几何启发式，可能误扩展非柱形背景条带；必须检查误判、重叠和图例间距。
@@ -461,7 +461,7 @@ Implemented and regression-tested:
 - Writes a new PDF, 300 DPI preview, QC report, JSON manifest, and SHA-256 checksums while preserving the source file.
 
 Explicit limitations:
-- During non-uniform scaling, pages containing images, Form XObjects, patterns, shadings, or inline images are rejected by default. They can proceed only when the user explicitly permits those objects to remain uncompensated.
+- During non-uniform scaling, pages containing images, complex/unsupported Form XObjects, patterns, shadings, or inline images are rejected by default. Simple self-contained Form XObjects are compensated only when their invocation CTMs are axis-aligned or 90-degree rotations. Unsupported resources can proceed only when the user explicitly permits them to remain uncompensated.
 - Rotated pages, non-default UserUnit, and pages with annotations are unsupported.
 - Text/circles under nested cm transformations, clipping paths, non-axis-aligned strokes, and the stroke thickness of outlined circles are not automatically repaired.
 - Bar-thickness classification remains heuristic and may expand non-bar rectangles; inspect false positives, overlap, and legend spacing. The CLI now supports mixed PDF/SVG/raster/table assembly on an explicit millimeter grid, row/column panel-frame alignment, uppercase 10 pt bold panel labels, and the 160 mm × ≤247 mm page constraint. It does not yet detect internal plot axes/baselines, recolor imported source artwork, rewrite Tf/TJ operands, semantically identify legend squares (a conservative small-square marker geometry heuristic is available), or perform arbitrary ContentStream text/arrow/icon editing.
