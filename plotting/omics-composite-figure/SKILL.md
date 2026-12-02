@@ -230,6 +230,20 @@ paperpipe figure compensate --project ./my_project --input ./source.pdf --target
 
 #### 6.6 矢量 PDF 精细编辑（Surgical Vector Editing）
 
+运行 `paperpipe figure edit --project ./my_project --input source.pdf --edits edits.json --dpi 300`。清单通过原始页面 `ContentStream.operations` 的零基索引定位直线矢量路径，填写路径局部 PDF 坐标（单位 pt，应用 CTM 前）的原始与目标顶点。箭杆和箭头若分别绘制，应逐条指定路径并对齐尖端坐标。曲线路径与嵌套 Form 内容流需另行处理。质检清单记录实际修改坐标。
+
+```json
+{
+  "edit_line_paths": [
+    {
+      "operation_index": 3,
+      "expected_vertices_pt": [[20, 100], [100, 100]],
+      "vertices_pt": [[20, 100], [120, 100]]
+    }
+  ]
+}
+```
+
 对既有 PDF 进行精细修改时，优先使用 PDF 内容流（ContentStream）级别的矢量编辑，不将整页栅格化。所有修改在副本上执行，保留原始 PDF、原始 SHA-256 和每一步编辑记录。
 
 - **可编辑对象：** 在能够可靠识别对象边界和资源引用时，直接增删标题/文字、修改箭头与标签；可通过裁切框、剪切路径和对象变换复用原 PDF 中的矢量图标，不应先转成 PNG。
@@ -474,6 +488,20 @@ Explicit limitations:
 - Align all new letters to the same panel-letter column. Do not cover borders, data, or other annotations.
 
 #### 6.6 Surgical Vector Editing
+
+Run `paperpipe figure edit --project ./my_project --input source.pdf --edits edits.json --dpi 300`. The manifest can target a painted straight path by its zero-based index in the original page's pypdf `ContentStream.operations`. Provide the original and new vertices in the path's local PDF coordinates (points, before the active CTM). Target contiguous `m/l` operators with optional `h` and a direct paint operator. For an arrow with a separately painted head, include an edit for each path and keep the tip coordinates consistent. Curve operators and nested Form streams require separate handling. The QC manifest records each applied edit.
+
+```json
+{
+  "edit_line_paths": [
+    {
+      "operation_index": 3,
+      "expected_vertices_pt": [[20, 100], [100, 100]],
+      "vertices_pt": [[20, 100], [120, 100]]
+    }
+  ]
+}
+```
 
 For surgical edits to an existing PDF, prefer vector editing at the PDF content-stream (ContentStream) level; never rasterize the entire page. Work on a copy and retain the untouched source PDF, its SHA-256 checksum, and a record of each edit operation.
 
