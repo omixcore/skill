@@ -9,12 +9,12 @@
 所有可见文字均执行以下设置，不允许只设置主题字体而遗漏单独绘制的文字图层：
 
 - **字体**：Arial。
-- **字号**：7 pt。
-- **字重**：Regular / normal / 400，不加粗；禁止 bold、semibold 和 heavy。
+- **默认字号**：除子图编号/面板标签外，所有可见文字均为 7 pt。
+- **默认字重**：除子图编号/面板标签外，均为 Regular / normal / 400，不加粗；禁止其他文字使用 bold、semibold 或 heavy。
 - **文字颜色**：纯黑色 **`#000000`**（RGB 0, 0, 0），不得使用深灰、浅灰或其他彩色替代。
-- **适用范围**：总标题、分面标题、面板字母（A、B、C 等）、坐标轴标题、刻度数字、图例标题与条目、数据标签、基因/物种名称、节点标签、显著性标记、统计注释、比例尺文字及图内其他说明。
-- **字体层级**：不通过加粗、彩色文字或随意放大字号制造层级；优先使用位置、间距和排版建立层级。确有必要时，仅按规范使用斜体（例如期刊要求的基因/物种命名），仍保持 Arial、7 pt、非粗体和纯黑。
-- **禁止遗漏**：`theme()`、全局 rcParams 或默认主题设置不一定能覆盖 `geom_text()`、`annotate()`、树标签、网络节点标签、热图注释和第三方绘图函数单独生成的文字。必须逐层检查并显式设置文字颜色、字号和字重。
+- **适用范围**：总标题、分面标题、坐标轴标题、刻度数字、图例标题与条目、数据标签、基因/物种名称、节点标签、显著性标记、统计注释、比例尺文字及图内其他说明均为 Arial 7 pt Regular；子图编号/面板标签（A、B、C……）为大写 Arial Bold 10 pt。
+- **字体层级**：子图编号/面板标签是唯一默认字号与字重例外，必须使用大写字母、Arial Bold、10 pt；其余文字不通过加粗、彩色文字或随意放大字号制造层级。确有必要时，仅按规范使用斜体（例如期刊要求的基因/物种命名），其余仍保持 Arial、7 pt、非粗体和纯黑。
+- **禁止遗漏**：`theme()`、全局 rcParams 或默认主题设置不一定能覆盖 `geom_text()`、`annotate()`、树标签、网络节点标签、热图注释和第三方绘图函数单独生成的文字。必须逐层检查并显式设置文字颜色、字号和字重；面板编号必须单独显式设为 10 pt Bold，不能被 7 pt 全局主题覆盖。
 
 **文字颜色与数据配色必须分开处理：文字始终纯黑；数据点、数据线、热图色块、分组色带和流程模块可以使用参考图中的颜色。不得把“纯黑字体”误解为“整张图只能使用黑白色”。**
 
@@ -157,8 +157,8 @@ mpl.rcParams.update({
 ## 4. 交付前检查清单 / Final Figure Checklist
 
 - [ ] 所有常规直角坐标系的 X/Y 绘图区均为正方形（1:1）；多面板图逐个面板执行，科学几何比例要求例外时需说明。
-- [ ] 所有文字均为 Arial、7 pt、Regular、非粗体。
-- [ ] 所有文字均为纯黑 `#000000`，包括面板字母、图例、刻度、注释和单独绘制的标签。
+- [ ] 子图编号统一大写，使用 Arial Bold、10 pt、纯黑；其余所有文字均为 Arial、7 pt、Regular、非粗体。
+- [ ] 所有文字均为纯黑 `#000000`，包括 10 pt 粗体面板编号及 7 pt 常规文字。
 - [ ] 数据配色已参考仓库中相同类型的示例图片，而非随意采用默认调色板。
 - [ ] 同一类别在不同面板和相关图件中的颜色映射一致。
 - [ ] 结构线条、坐标轴、边框和箭头符合 0.5 pt 黑色线条规范。
@@ -179,11 +179,11 @@ These standards apply to scientific figures, statistical plots, omics visualizat
 Every visible text element must follow the same settings. Do not rely on a global theme alone when text is drawn by separate plotting layers.
 
 - **Font family:** Arial.
-- **Font size:** 7 pt.
-- **Font weight:** Regular / normal / 400; never bold, semibold, or heavy.
+- **Default font size:** 7 pt for all visible text except panel identifiers/letters.
+- **Default font weight:** Regular / normal / 400 for all text except panel identifiers; no other text may be bold, semibold, or heavy.
 - **Text color:** Pure black, **`#000000`** (RGB 0, 0, 0). Do not substitute dark gray, light gray, or other colors.
-- **Scope:** Main titles, facet titles, panel letters (A, B, C, etc.), axis titles, tick labels, legend titles and entries, data labels, gene/species names, node labels, significance marks, statistical annotations, scale-bar text, and all other in-figure text.
-- **Hierarchy:** Establish hierarchy through position, spacing, and layout rather than bold, colored text, or arbitrary font enlargement. Italics may be used only when required by scientific nomenclature or journal style; keep the font Arial, 7 pt, non-bold, and black.
+- **Scope:** Main titles, facet titles, axis titles, tick labels, legend titles and entries, data labels, gene/species names, node labels, significance marks, statistical annotations, scale-bar text, and all other non-panel-label text are Arial 7 pt Regular. Panel identifiers/letters (A, B, C, …) are uppercase Arial Bold at 10 pt.
+- **Hierarchy:** Panel identifiers are the sole default typography exception: uppercase Arial Bold, 10 pt. Establish all other hierarchy through position, spacing, and layout rather than bold, colored text, or arbitrary font enlargement. Italics may be used only when required by scientific nomenclature or journal style; other text remains Arial, 7 pt, non-bold, and black.
 - **No missed layers:** A global theme or rcParams may not override text created by `geom_text()`, `annotate()`, tree-label functions, network labels, heatmap annotations, or third-party plotting functions. Explicitly inspect and set the color, size, and weight of each text layer.
 
 **Typography and data colors are separate. Text must always remain pure black; data points, data lines, heatmap cells, group tracks, and workflow modules may use colors sampled from the repository's examples. Pure-black typography does not mean that every figure must be monochrome.**
@@ -291,7 +291,7 @@ theme(
 )
 ```
 
-Explicitly check `geom_text()`, `annotate("text", ...)`, `geom_tiplab()`, heatmap row/column labels, and all other independent text layers for pure black, 7 pt, and non-bold styling.
+Explicitly check `geom_text()`, `annotate("text", ...)`, `geom_tiplab()`, heatmap row/column labels, and all other independent text layers for pure black, 7 pt, and non-bold styling. Draw panel tags separately as uppercase Arial Bold 10 pt, for example with `labs(tag = "A")` and `theme(plot.tag = element_text(family = "Arial", size = 10, face = "bold", colour = "#000000"))`.
 
 #### Python / matplotlib
 
@@ -314,7 +314,7 @@ mpl.rcParams.update({
 })
 ```
 
-For individually created titles, annotations, and text objects, explicitly verify `color="#000000"`, `fontsize=7`, and `fontweight="normal"`. Preserve text objects when exporting SVG rather than converting text to paths.
+For individually created non-panel text objects, explicitly verify `color="#000000"`, `fontsize=7`, and `fontweight="normal"`. Draw panel tags separately in uppercase Arial Bold 10 pt, for example `ax.text(0.02, 0.98, "A", transform=ax.transAxes, fontsize=10, fontweight="bold", color="#000000", va="top")`. Preserve text objects when exporting SVG rather than converting text to paths.
 
 ```python
 ax.set_box_aspect(1)  # square plotting panel; does not force equal data-unit scales
@@ -325,8 +325,8 @@ Use `ax.set_aspect("equal")` only when the scientific geometry requires equal ph
 ### 4. Final Figure Checklist
 
 - [ ] Every conventional Cartesian X/Y plotting panel is square (1:1), including each panel in a multi-panel figure, unless scientific geometry requires a documented exception.
-- [ ] All text is Arial, 7 pt, Regular, and non-bold.
-- [ ] All text is pure black `#000000`, including panel letters, legends, ticks, annotations, and separately drawn labels.
+- [ ] Panel identifiers are uppercase Arial Bold, 10 pt; all other text is Arial, 7 pt, Regular, and non-bold.
+- [ ] All text is pure black `#000000`, including 10 pt bold panel identifiers and 7 pt regular text.
 - [ ] Data colors follow repository examples of the same or a closely related figure type rather than an arbitrary default palette.
 - [ ] Category-to-color mappings remain consistent across panels and related figures.
 - [ ] Structural lines, axes, borders, and arrows follow the 0.5 pt black-line standard.
@@ -337,4 +337,4 @@ Use `ax.set_aspect("equal")` only when the scientific geometry requires equal ph
 
 ## Specialized workflow / 专项工作流
 
-For multi-panel omics figure redraws, panel alignment, exact 160 mm output, vector-PDF composition, vertical compression, and geometric compensation, apply the dedicated [Omics Composite Figure Skill](omics-composite-figure/SKILL.md). Its typography rules remain subordinate to the mandatory global standard: Arial 7 pt, Regular, pure-black text, and no bold labels. Colored data marks and fills are encouraged when they encode information.
+For multi-panel omics figure redraws, panel alignment, exact 160 mm output, vector-PDF composition, vertical compression, and geometric compensation, apply the dedicated [Omics Composite Figure Skill](omics-composite-figure/SKILL.md). The panel-label exception is explicit: uppercase Arial Bold 10 pt in pure black; every other text element remains Arial 7 pt Regular in pure black. The workflow also defines mixed-source Multi-Figure Assembly and vector-preserving Surgical Vector Editing. Colored data marks and fills are encouraged when they encode information.
