@@ -1,6 +1,6 @@
 ---
 name: omics-composite-figure
-description: Redraw, restyle, align, compress, and compose publication-grade multi-panel omics vector figures from source data, R objects, SVGs, and existing vector PDFs. Use for UMAP/PCA, DEG/DEP count bars, KEGG/GO enrichment bubbles, multi-omics figure assembly, and vector-PDF geometry repair.
+description: Assemble mixed-source publication figures on a millimeter grid and perform surgical vector-PDF editing with geometry compensation, while preserving scientific data, editable vectors, and provenance. Use for multi-PDF/SVG/PNG/Excel/CSV composition, UMAP/PCA, DEG/DEP count bars, KEGG/GO enrichment bubbles, and PDF ContentStream editing.
 ---
 
 # Omics Composite Figure / 多组学复合图绘制
@@ -24,10 +24,12 @@ description: Redraw, restyle, align, compress, and compose publication-grade mul
 
 本 Skill 与仓库的 Scientific Figure Standards 同时执行。发生冲突时，以用户最新明确要求和全局科研绘图规范为准：
 
-- **画布宽度：** 成品总宽度精确为 160.0 mm；目标期刊另有明确要求时，按用户确认的目标宽度执行。
+- **画布尺寸：** 成品总宽度精确为 160.0 mm，高度不得超过 247.0 mm；目标期刊另有明确要求时，须经用户确认后调整。
 - **字体：** Arial。
-- **字号：** 所有可见文字统一 7.0 pt，包括面板字母、标题、坐标轴、刻度、图例、通路名称、数据标签和注释。
-- **字重：** Regular / normal / 400；不得加粗。面板字母不得使用 9.5 pt bold。
+- **默认文字：** Arial 7.0 pt、Regular / normal / 400。
+- **子图编号例外：** 面板编号统一大写（A、B、C……），Arial Bold、10 pt；不得再沿用 7 pt 或 9.5 pt 方案。
+- **文字范围：** 除子图编号外，标题、坐标轴、刻度、图例、通路名称、数据标签和注释均为 Arial 7.0 pt Regular。
+- **字重：** 除子图编号外，均为 Regular / normal / 400，不加粗。面板编号是唯一默认字重例外，必须使用 Arial Bold。
 - **文字颜色：** 纯黑 #000000（RGB 0, 0, 0）。禁止深灰、浅灰、白色或彩色文字。柱内数字也必须为黑色，不得使用白色数字。
 - **图形配色：** 数据点、分组标记、柱形、热图、气泡、色带和模块背景允许并应在需要时使用彩色；从仓库示例图库中选择相近图型并提取实际 HEX 色值。不得因文字必须纯黑而将整张图改成黑白或灰度图。
 - **结构线条：** 坐标轴、面板边框、结构分隔线和连接线使用纯黑 #000000，标准线宽 0.5 pt；具体图型确需更细的辅助线时，仍使用黑色并记录线宽。
@@ -71,6 +73,19 @@ description: Redraw, restyle, align, compress, and compose publication-grade mul
 ### 5. 多面板布局与毫米坐标网格
 
 使用毫米作为布局单位，建立可复用的 add_mm_axes 或等效坐标辅助函数。每个面板的位置、宽度、高度和间距均以明确的 mm 坐标定义，避免依赖自动布局造成边界漂移。
+
+#### 5.1 拼多张图（Multi-Figure Assembly）
+
+支持将多份 PDF、SVG、高分辨率 PNG、Excel/XLSX、CSV/TSV 原始数据表和用户提供的自定义示意图组织为单张出版级复合图。按输入清单和用户指定顺序工作；多页 PDF 必须先确认具体页码，不得猜测目标页面。
+
+- **毫米网格：** 为每个面板定义 x、y、宽度、高度、裁切框、缩放和间距，全部使用 mm 坐标。输出宽度精确为 160.0 mm，高度不超过 247.0 mm。
+- **自动对齐：** 自动识别并锁齐跨行/跨列的面板外框、坐标轴边界、水平基线和对应列边界；主要边框/基准轴的对齐误差目标不超过 0.1 mm。记录每个面板的对齐锚点和变换矩阵。
+- **面板编号：** 按最终阅读顺序自动连续编号为大写 A、B、C……；使用 Arial Bold 10 pt、纯黑 #000000，位置和基线统一。不得把 10 pt 编号混入 7 pt 正文文字层。
+- **统一视觉重量：** 同源图件采用一致的低饱和配色、边框线宽、标记大小、留白、图例密度和视觉重量；同一生物学类别在所有面板中保持相同颜色映射。不同数据类型的连续色标不得为了统一而改变其统计含义。
+- **数据表处理：** Excel/CSV/TSV 必须从实际数据生成可编辑矢量图或表格；先识别数据类型和列含义。结构不清或列名含义不明确时，标记待确认，不得猜测图型或统计量。
+- **源对象保真：** PDF/SVG 的矢量路径和文字尽量原样保留；高分辨率 PNG 以嵌入式栅格对象保留，不声称已自动矢量化。自定义示意图优先使用 PDF/SVG 矢量源文件。
+- **“无损”定义：** 对矢量源采用保留矢量对象的裁切、平移和比例变换；不承诺字节级无损。对 PNG 仅保留原始像素数据和嵌入分辨率，不通过重采样冒充无损矢量图。
+- **超高处理：** 若内容无法在 247.0 mm 高度内排下，先调整网格和面板分配；若会造成文字低于 7 pt、数据几何变形或信息丢失，则停止并报告，不得强行压缩或裁切。
 
 #### Panel A — UMAP / PCA
 
@@ -161,7 +176,7 @@ description: Redraw, restyle, align, compress, and compose publication-grade mul
 #### 6.4 面板字母重排
 
 - 若旧面板字母需重新编号，先用白色不透明遮罩覆盖旧字母区域，再绘制新字母。
-- 新面板字母仍必须 Arial 7 pt、Regular、纯黑 #000000；不得采用 9.5 pt 粗体。
+- 新面板字母必须为大写 Arial Bold 10 pt、纯黑 #000000；不得再使用 7 pt 或 9.5 pt 方案。
 - 新字母位置按统一面板字母列对齐，避免遮罩覆盖边框、数据或其他标注。
 
 #### 6.5 当前引擎的实际实现范围
@@ -177,25 +192,38 @@ paperpipe figure compensate --project ./my_project --input ./source.pdf --target
 - 补偿未处于嵌套 cm 的文字矩阵，包括水平文字、旋转 90° 标签，以及未显式提供 Tm 的文本对象。
 - 识别当前 CTM 为 identity 的四段闭合三次贝塞尔圆形路径，并以横向缩放 sx 为目标尺度补偿。
 - 对简单水平/垂直 m/l 描边路径调整线宽。
+- 对满足几何阈值的简单长条填充矩形启用柱厚启发式扩展，最终厚度目标至少 2.20 mm；该启发式可能误判背景条带，必须人工检查。
 - 输出 PDF、300 DPI 预览、QC 报告、JSON manifest 和 SHA-256 校验和；保留原始文件。
 
 当前明确限制：
 - 非等比例缩放时，含图片、Form XObject、Pattern、Shading 或 inline image 的页面默认拒绝处理；只有用户明确允许未补偿对象被拉伸时才继续。
 - 页面旋转、非默认 UserUnit、注释页面不支持。
 - 嵌套 cm 下的文字和圆形、剪切路径、非轴向描边、空心圆描边厚度不做自动修复。
-- 尚未实现 Tf/TJ 改写、柱形厚度修复、任意面板边框自动对齐、多列智能布局和视觉 AI 纠错。
+- 柱形厚度补偿已实现为保守的几何启发式：仅对满足长宽比和宽度阈值的简单填充矩形扩展至最终厚度至少 2.20 mm；它不能判断所有矩形的语义，仍须检查误扩展和重叠。
+- 尚未实现 Tf/TJ 操作数重写、任意面板边框自动对齐、多列智能布局、图例方块独立补偿、完整混合格式多文件拼图、面板编号自动生成、ContentStream 文字/箭头/图标增删及视觉 AI 纠错。
 - 每次运行都必须人工检查最终预览；软件 QC 不能代替视觉审查。
+
+#### 6.6 矢量 PDF 精细编辑（Surgical Vector Editing）
+
+对既有 PDF 进行精细修改时，优先使用 PDF 内容流（ContentStream）级别的矢量编辑，不将整页栅格化。所有修改在副本上执行，保留原始 PDF、原始 SHA-256 和每一步编辑记录。
+
+- **可编辑对象：** 在能够可靠识别对象边界和资源引用时，直接增删标题/文字、修改箭头与标签；可通过裁切框、剪切路径和对象变换复用原 PDF 中的矢量图标，不应先转成 PNG。
+- **资源安全：** 插入文字时正确处理字体资源、编码、字重和嵌入字体；修改箭头/路径时保留线宽、端点、连接关系和图层顺序。不得误删与目标对象共享的 Form XObject 或资源。
+- **文字 1:1 补偿：** 对页面非等比例缩放，基于实际变换矩阵补偿水平文字和 90° 旋转文字的 Tm 线性分量，使字形宽高比例保持 1:1；平移分量仍按页面布局变换。不得只按页面宽高比缩放文字后宣称完成补偿。
+- **图形补偿：** 圆形标记保持圆形；图例方块保持正方形；横向柱形最终厚度不得低于 2.20 mm。补偿时尽量保持中心、长度和数据比例不变。语义不明确的矩形不得自动认定为柱形。
+- **编辑范围：** 只改用户指定的标题、文字、箭头、标签或图标；其他路径、数据点、图例和文字不得发生意外变化。复杂剪切路径、嵌套 CTM、Form XObject 或资源映射不明确时，跳过并报告，不得静默破坏。
+- **输出：** 保存可编辑矢量 PDF，并在源对象和字体资源允许时同步导出可编辑 SVG；SVG 不支持完整保留时，明确说明并以 PDF 为主交付。
 
 ### 7. 强制视觉检查循环
 
 每次合并或压缩后，必须将最终 PDF 渲染为 240–300 DPI PNG 预览，并逐项检查；不得只凭 PDF 元数据或代码执行成功就交付。
 
 检查项目：
-1. 页面总宽度精确为 160.0 mm；高度与内容匹配，没有异常空白或裁切。
+1. 页面总宽度精确为 160.0 mm，高度不超过 247.0 mm；没有异常空白或裁切。
 2. 四条主垂直边界轴对齐，误差不超过 0.1 mm。
 3. 面板字母、坐标轴、图例和刻度列对齐。
 4. 所有圆形和气泡在压缩后仍为真实圆形；没有被拉伸。
-5. 所有横排和旋转文字比例正常，字号最终为 7 pt，字距自然。
+5. 子图编号为大写 Arial Bold 10 pt；其余横排和旋转文字为 Arial 7 pt Regular，比例正常、字距自然。
 6. 每个 x 轴刻度标签中心位于对应刻度线上。
 7. 条形厚度不低于 2.20 mm，数字完整可读，且文字为纯黑。
 8. Panel C 图例的符号中心、数字左边界和标题中心分别对齐。
@@ -231,7 +259,7 @@ paperpipe figure compensate --project ./my_project --input ./source.pdf --target
 
 ### 10. 触发示例
 
-“用 omics-composite-figure 技能帮我重绘这个压缩包里的蛋白组结果图，宽度 160 mm、字号 7 pt，并合并到原图 PDF 上方。”
+“用 omics-composite-figure 技能把多份 PDF、SVG、PNG 和 Excel 原始数据按毫米网格拼成一张 160 × ≤247 mm 的图；子图编号大写 10 pt 加粗，其他文字 7 pt，并对原 PDF 做矢量级精细修改。”
 
 ---
 
@@ -254,10 +282,12 @@ This skill does not replace statistical analysis. Counts, P values, enrichment r
 
 Apply this skill together with the repository Scientific Figure Standards. When rules conflict, the user's latest explicit instruction and the global figure standard take precedence.
 
-- **Final width:** exactly 160.0 mm unless the user confirms another journal-specific width.
+- **Final canvas:** exactly 160.0 mm wide and no more than 247.0 mm high unless a different journal-specific size is explicitly confirmed by the user.
 - **Font:** Arial.
-- **Font size:** 7.0 pt for every visible text element, including panel letters, titles, axes, ticks, legends, pathway names, data labels, and annotations.
-- **Weight:** Regular / normal / 400. Never bold. Panel letters must not use 9.5 pt bold.
+- **Default text:** Arial, 7.0 pt, Regular / normal / 400.
+- **Panel-label exception:** panel identifiers must be uppercase (A, B, C, …), Arial Bold, 10 pt.
+- **Text scope:** all non-panel text—including titles, axes, ticks, legends, pathway names, data labels, and annotations—remains Arial 7.0 pt Regular.
+- **Weight:** all non-panel text is Regular / normal / 400. Panel identifiers are the sole default exception and use Arial Bold 10 pt.
 - **Text color:** pure black #000000 (RGB 0, 0, 0). Never use dark gray, light gray, white, or colored text. Count labels inside bars must also be black.
 - **Graphical colors:** use color for data points, group markers, bars, heatmaps, bubbles, tracks, and module fills when it carries information. Select colors from the closest repository example figures and sample actual HEX values. Do not convert an informative figure to monochrome or grayscale merely because text must be black.
 - **Structural lines:** axes, panel borders, dividers, and connectors are pure black #000000, normally 0.5 pt.
@@ -296,6 +326,19 @@ Reference palette starting points:
 ### 5. Multi-panel Layout on a Millimeter Grid
 
 Define panel positions, widths, heights, and gaps explicitly in millimeters using add_mm_axes or an equivalent helper.
+
+#### 5.1 Multi-Figure Assembly
+
+Support a single publication-ready composite assembled from multiple PDFs, SVGs, high-resolution PNGs, Excel/XLSX and CSV/TSV source tables, and user-supplied custom schematics. Follow the supplied input manifest and user-defined order. For multi-page PDFs, require an explicit page selection rather than guessing.
+
+- **Millimeter grid:** define each panel's x/y position, width, height, crop box, scale, and gap in millimeters. The final canvas must be exactly 160.0 mm wide and no more than 247.0 mm high.
+- **Automatic alignment:** detect and align cross-row/column panel frames, axes boundaries, horizontal baselines, and corresponding column edges. Target alignment error for primary borders and anchor axes is no greater than 0.1 mm. Record each panel's anchors and transformation matrix.
+- **Panel labels:** assign sequential uppercase A, B, C, … in final reading order, using Arial Bold 10 pt, pure black #000000, with consistent position and baseline. Keep 10 pt panel labels separate from the 7 pt body-text style.
+- **Unified visual weight:** use a consistent low-saturation palette, border width, marker size, whitespace, legend density, and visual weight for panels from the same source figure. Preserve stable category-to-color mappings. Do not change the statistical meaning of distinct continuous scales merely to force palette uniformity.
+- **Tabular inputs:** render Excel/CSV/TSV from actual source values as editable vector plots or tables after identifying column semantics. If the schema is ambiguous, flag it for confirmation rather than guessing the plot type or statistic.
+- **Source fidelity:** preserve vector paths and text from PDF/SVG through vector-preserving crop, placement, and transforms. Embed high-resolution PNGs as raster objects; do not claim they have been vectorized. Prefer PDF/SVG for custom schematics.
+- **Meaning of “lossless”:** for vector sources, retain vector objects through crop, translation, and proportional transforms; do not promise byte-for-byte identity. For PNG, preserve original pixel data and effective resolution without resampling it into a false vector representation.
+- **Height overflow:** if content cannot fit within 247.0 mm, revise the grid and panel allocation. If fitting would force text below 7 pt, distort data geometry, or remove information, stop and report the conflict rather than compressing or cropping blindly.
 
 **Panel A — UMAP/PCA**
 - Align left and right borders exactly with Panel B and corresponding lower panels.
@@ -389,13 +432,14 @@ Implemented and regression-tested:
 - Compensates text matrices outside nested cm transformations, including horizontal text, 90-degree rotated labels, and text objects without an explicit Tm.
 - Detects closed four-cubic Bézier circles under an identity CTM and compensates them using the horizontal scale sx as the target size.
 - Adjusts stroke width for simple horizontal/vertical m/l paths.
+- Applies a conservative bar-thickness heuristic to qualifying long filled rectangles, targeting at least 2.20 mm final thickness; false positives must be checked manually.
 - Writes a new PDF, 300 DPI preview, QC report, JSON manifest, and SHA-256 checksums while preserving the source file.
 
 Explicit limitations:
 - During non-uniform scaling, pages containing images, Form XObjects, patterns, shadings, or inline images are rejected by default. They can proceed only when the user explicitly permits those objects to remain uncompensated.
 - Rotated pages, non-default UserUnit, and pages with annotations are unsupported.
 - Text/circles under nested cm transformations, clipping paths, non-axis-aligned strokes, and the stroke thickness of outlined circles are not automatically repaired.
-- Tf/TJ rewriting, bar-thickness repair, arbitrary panel-border alignment, intelligent multi-column layout, and visual-AI correction are not yet implemented.
+- Bar-thickness expansion is implemented heuristically for qualifying simple rectangles. Tf/TJ rewriting, legend-square compensation, arbitrary panel-border alignment, intelligent multi-column layout, mixed-format multi-file composition, automatic 10 pt bold panel-label generation, arbitrary ContentStream text/arrow/icon editing, and visual-AI correction are not yet implemented.
 - Inspect every final preview manually; software QC does not replace visual review.
 
 #### 6.4 Re-letter Panels
@@ -404,16 +448,27 @@ Explicit limitations:
 - New panel letters must remain Arial 7 pt, Regular, pure black #000000; never use 9.5 pt bold.
 - Align all new letters to the same panel-letter column. Do not cover borders, data, or other annotations.
 
+#### 6.6 Surgical Vector Editing
+
+For surgical edits to an existing PDF, prefer vector editing at the PDF content-stream (ContentStream) level; never rasterize the entire page. Work on a copy and retain the untouched source PDF, its SHA-256 checksum, and a record of each edit operation.
+
+- **Editable objects:** when object bounds and resource references can be identified reliably, add/remove titles and text and modify arrows and labels directly. Reuse existing vector icons by clipping, crop boxes, and object transforms rather than converting them to PNG.
+- **Resource safety:** when inserting text, manage font resources, encoding, weight, and embedded fonts correctly. When editing arrows or paths, preserve stroke width, endpoints, connectivity, and z-order. Do not accidentally remove a shared Form XObject or resource.
+- **1:1 text compensation:** under non-uniform page scaling, compensate the linear components of Tm for both horizontal and 90-degree-rotated text so glyph width-to-height proportions remain 1:1; transform translation components with the page layout. Do not scale glyphs by the page width/height ratio and call it compensated.
+- **Shape compensation:** keep circles circular and legend squares square; final horizontal-bar thickness must be at least 2.20 mm. Preserve centers, bar lengths, and data proportions where possible. Do not classify an ambiguous rectangle as a bar automatically.
+- **Edit scope:** modify only user-specified titles, text, arrows, labels, or icons. Unrequested paths, data marks, legends, and text must remain unchanged. Skip and report complex clipping paths, nested CTMs, Form XObjects, or unclear resource mappings rather than silently damaging them.
+- **Output:** save an editable vector PDF and, when source objects and font resources permit, an editable SVG. If SVG cannot preserve the complete structure, state the limitation and use PDF as the primary deliverable.
+
 ### 7. Mandatory Visual QC Loop
 
 Render every merged or compressed final PDF to a 240–300 DPI PNG preview and inspect it. Do not deliver based only on successful code execution or PDF metadata.
 
 Verify:
-1. Final page width is exactly 160.0 mm; height fits content without excessive whitespace or clipping.
+1. Final page width is exactly 160.0 mm and height is no greater than 247.0 mm, without excessive whitespace or clipping.
 2. Four main vertical border axes align within 0.1 mm.
 3. Panel letters, axes, legends, and tick columns align.
 4. Circles and bubbles remain circular after compression.
-5. Horizontal and rotated text retain natural proportions, final 7 pt size, and natural spacing.
+5. Panel labels are uppercase Arial Bold 10 pt; all other horizontal and rotated text remains Arial 7 pt Regular, with natural proportions and spacing.
 6. Every x-axis tick label is centered beneath its tick.
 7. Bars are at least 2.20 mm thick; count labels are complete, legible, and pure black.
 8. Panel C legend symbol centers, number left edges, and title centers align.
@@ -449,7 +504,7 @@ Never delete raw data, original PDFs, or key intermediate files. Use versioned o
 
 ### 10. Example Trigger
 
-“Use the omics-composite-figure skill to redraw the proteomics figures in this archive at 160 mm width and 7 pt, then merge them above the existing figure PDF.”
+“Use the omics-composite-figure skill to assemble multiple PDFs, SVGs, high-resolution PNGs, and Excel source tables on a millimeter grid into a 160 × ≤247 mm figure, with uppercase 10 pt bold panel labels and 7 pt regular body text, then surgically edit the source PDF vectors.”
 
 
 ## Executable implementation / 可执行实现状态
