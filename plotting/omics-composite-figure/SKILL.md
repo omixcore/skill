@@ -30,6 +30,7 @@ description: Assemble mixed-source publication figures on a millimeter grid and 
 - **子图编号例外：** 面板编号统一大写（A、B、C……），Arial Bold、10 pt；不得再沿用 7 pt 或 9.5 pt 方案。
 - **文字范围：** 除子图编号外，标题、坐标轴、刻度、图例、通路名称、数据标签和注释均为 Arial 7.0 pt Regular。
 - **小标题与图注**：统计图、结果图和复合图子面板默认省略图内小标题及可由图注说明的分面标题。保留大写面板编号（A、B、C……）、必要的坐标轴名称、单位、刻度、图例和组别标签。模式图、机制图可保留帮助读者理解结构或过程的简短小标题，图内节点、步骤和箭头仅用简洁标注。图注按面板编号逐一说明各面板展示什么，并在适用时交代样本或处理、对比方向、符号和颜色含义、样本量及统计信息，使读者能够独立读懂图。
+- **表格样式**：使用三线表，仅保留顶线、表头下方横线和底线，省略竖线和其余网格线。表头和表体均不填充背景色。首行表头用黑体加粗，文字为纯黑。
 - **字重：** 除子图编号外，均为 Regular / normal / 400，不加粗。面板编号是唯一默认字重例外，必须使用 Arial Bold。
 - **文字颜色：** 纯黑 #000000（RGB 0, 0, 0）。禁止深灰、浅灰、白色或彩色文字。柱内数字也必须为黑色，不得使用白色数字。
 - **图形配色：** 数据点、分组标记、柱形、热图、气泡、色带和模块背景允许并应在需要时使用彩色；从仓库示例图库中选择相近图型并提取实际 HEX 色值。不得因文字必须纯黑而将整张图改成黑白或灰度图。
@@ -328,6 +329,7 @@ Apply this skill together with the repository Scientific Figure Standards. When 
 - **Panel-label exception:** panel identifiers must be uppercase (A, B, C, …), Arial Bold, 10 pt.
 - **Text scope:** all non-panel text—including titles, axes, ticks, legends, pathway names, data labels, and annotations—remains Arial 7.0 pt Regular.
 - **Subtitles and figure legends:** Omit in-panel subtitles and facet headings that can be explained in the figure legend by default in statistical, results, and composite figures. Retain uppercase panel letters (A, B, C, …), essential axis labels, units, ticks, keys, and group labels. Schematics and mechanistic diagrams may use short headings that clarify structure or process. Keep their node, step, and arrow labels concise. Describe each panel in the figure legend in panel-letter order and define the samples or treatments, comparison direction, symbols and colors, sample size, and statistical details as applicable so the figure can be interpreted independently.
+- **Table style:** Use three horizontal rules only: the top rule, the rule below the header, and the bottom rule. Omit vertical rules and other gridlines. Leave all cells unshaded. Set the first-row header in bold black sans-serif type (Heiti for Chinese text).
 - **Weight:** all non-panel text is Regular / normal / 400. Panel identifiers are the sole default exception and use Arial Bold 10 pt.
 - **Text color:** pure black #000000 (RGB 0, 0, 0). Never use dark gray, light gray, white, or colored text. Count labels inside bars must also be black.
 - **Graphical colors:** use color for data points, group markers, bars, heatmaps, bubbles, tracks, and module fills when it carries information. Select colors from the closest repository example figures and sample actual HEX values. Do not convert an informative figure to monochrome or grayscale merely because text must be black.
