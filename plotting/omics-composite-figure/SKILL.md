@@ -76,14 +76,39 @@ description: Assemble mixed-source publication figures on a millimeter grid and 
 
 #### 5.1 拼多张图（Multi-Figure Assembly）
 
+可执行入口：
+
+~~~bash
+paperpipe figure assemble --project ./my_project --layout ./figures/layout.json \
+  --font-file ./fonts/Arial.ttf --bold-font-file ./fonts/Arial-Bold.ttf --dpi 300
+~~~
+
+布局文件示例（路径相对于 layout.json）：
+
+~~~json
+{
+  "canvas": {"width_mm": 160},
+  "grid": {"columns": 2, "rows": 2, "margin_mm": 2,
+           "column_gap_mm": 3, "row_gap_mm": 3, "row_height_mm": 85},
+  "panels": [
+    {"source": "inputs/a.pdf", "page": 1, "row": 0, "column": 0},
+    {"source": "inputs/b.svg", "row": 0, "column": 1},
+    {"source": "inputs/c.png", "row": 1, "column": 0},
+    {"source": "tables/volcano.csv", "row": 1, "column": 1}
+  ]
+}
+~~~
+
+支持 PDF（用 page 指定 1-based 页码）、SVG、PNG/JPEG/TIFF/BMP、CSV/TSV/TXT 和 XLS/XLSX；多 sheet 工作簿必须指定 sheet。表格根据已支持的字段模式重新绘制为矢量图，无法识别的表格会报错，不会猜测图型。可使用 fit=contain 或 fit=stretch。输出 PDF、SVG、300 DPI 预览、QC 报告、JSON manifest、SHA-256 清单和交付 ZIP。
+
 支持将多份 PDF、SVG、高分辨率 PNG、Excel/XLSX、CSV/TSV 原始数据表和用户提供的自定义示意图组织为单张出版级复合图。按输入清单和用户指定顺序工作；多页 PDF 必须先确认具体页码，不得猜测目标页面。
 
 - **毫米网格：** 为每个面板定义 x、y、宽度、高度、裁切框、缩放和间距，全部使用 mm 坐标。输出宽度精确为 160.0 mm，高度不超过 247.0 mm。
-- **自动对齐：** 自动识别并锁齐跨行/跨列的面板外框、坐标轴边界、水平基线和对应列边界；主要边框/基准轴的对齐误差目标不超过 0.1 mm。记录每个面板的对齐锚点和变换矩阵。
-- **面板编号：** 按最终阅读顺序自动连续编号为大写 A、B、C……；使用 Arial Bold 10 pt、纯黑 #000000，位置和基线统一。不得把 10 pt 编号混入 7 pt 正文文字层。
-- **统一视觉重量：** 同源图件采用一致的低饱和配色、边框线宽、标记大小、留白、图例密度和视觉重量；同一生物学类别在所有面板中保持相同颜色映射。不同数据类型的连续色标不得为了统一而改变其统计含义。
+- **自动对齐：** 当前 CLI 的等宽网格模式会锁齐同列面板的 x/宽度和同行面板的 y/高度，保证面板外框按网格精确对齐；显式坐标模式按 0.1 mm 网格吸附。它尚不自动识别各源图内部坐标轴或水平基线，不能声称已完成内部轴线自动匹配。
+- **面板编号：** 按最终阅读顺序自动连续编号为大写 A、B、C……；使用 Arial Bold 10 pt、纯黑 #000000，位置和基线统一。当前 CLI 会自动生成编号；若未安装 Arial Bold，则会回退 Helvetica-Bold 并在 QC 中警告，投稿前应提供 Arial Bold 字体文件。
+- **统一视觉重量：** 引擎重绘的数据表面板使用仓库低饱和配色和统一线宽/字号。导入的 PDF/SVG/PNG 保留原有配色，不自动重着色，因为无法安全推断其颜色语义；用户应在源文件或明确的颜色映射表中先统一同一生物学类别。不同数据类型的连续色标不得为了统一而改变其统计含义。
 - **数据表处理：** Excel/CSV/TSV 必须从实际数据生成可编辑矢量图或表格；先识别数据类型和列含义。结构不清或列名含义不明确时，标记待确认，不得猜测图型或统计量。
-- **源对象保真：** PDF/SVG 的矢量路径和文字尽量原样保留；高分辨率 PNG 以嵌入式栅格对象保留，不声称已自动矢量化。自定义示意图优先使用 PDF/SVG 矢量源文件。
+- **源对象保真：** PDF/SVG 的矢量路径和文字尽量保留；高分辨率 PNG 以嵌入式栅格对象保留，不声称已自动矢量化。自定义示意图请提供 PDF、SVG 或 PNG。最终 SVG 由页面矢量内容导出；复杂 PDF 资源未必能还原成独立可编辑的原始对象。
 - **“无损”定义：** 对矢量源采用保留矢量对象的裁切、平移和比例变换；不承诺字节级无损。对 PNG 仅保留原始像素数据和嵌入分辨率，不通过重采样冒充无损矢量图。
 - **超高处理：** 若内容无法在 247.0 mm 高度内排下，先调整网格和面板分配；若会造成文字低于 7 pt、数据几何变形或信息丢失，则停止并报告，不得强行压缩或裁切。
 
@@ -200,7 +225,7 @@ paperpipe figure compensate --project ./my_project --input ./source.pdf --target
 - 页面旋转、非默认 UserUnit、注释页面不支持。
 - 嵌套 cm 下的文字和圆形、剪切路径、非轴向描边、空心圆描边厚度不做自动修复。
 - 柱厚分类仍是几何启发式，可能误扩展非柱形背景条带；必须检查误判、重叠和图例间距。
-- 尚未实现 Tf/TJ 操作数重写、任意面板边框自动对齐、多列智能布局、图例方块独立补偿、完整混合格式多文件拼图、面板编号自动生成、ContentStream 文字/箭头/图标增删及视觉 AI 纠错。
+- 尚未实现 Tf/TJ 操作数重写、内部坐标轴/基线自动识别与匹配、图例方块独立补偿、任意 ContentStream 文字/箭头/图标增删及语义级图标复用。多源 PDF/SVG/PNG/表格拼图、毫米网格面板外框对齐、10 pt 粗体面板编号和 160 mm × ≤247 mm 尺寸约束已有 CLI MVP。
 - 每次运行都必须人工检查最终预览；软件 QC 不能代替视觉审查。
 
 #### 6.6 矢量 PDF 精细编辑（Surgical Vector Editing）
@@ -439,13 +464,13 @@ Explicit limitations:
 - During non-uniform scaling, pages containing images, Form XObjects, patterns, shadings, or inline images are rejected by default. They can proceed only when the user explicitly permits those objects to remain uncompensated.
 - Rotated pages, non-default UserUnit, and pages with annotations are unsupported.
 - Text/circles under nested cm transformations, clipping paths, non-axis-aligned strokes, and the stroke thickness of outlined circles are not automatically repaired.
-- Bar-thickness classification remains heuristic and may expand non-bar rectangles; inspect false positives, overlap, and legend spacing. Tf/TJ rewriting, legend-square compensation, arbitrary panel-border alignment, intelligent multi-column layout, mixed-format multi-file composition, automatic 10 pt bold panel-label generation, arbitrary ContentStream text/arrow/icon editing, and visual-AI correction are not yet implemented.
+- Bar-thickness classification remains heuristic and may expand non-bar rectangles; inspect false positives, overlap, and legend spacing. The CLI now supports mixed PDF/SVG/raster/table assembly on an explicit millimeter grid, row/column panel-frame alignment, uppercase 10 pt bold panel labels, and the 160 mm × ≤247 mm page constraint. It does not yet detect internal plot axes/baselines, recolor imported source artwork, rewrite Tf/TJ operands, compensate legend squares, or perform arbitrary ContentStream text/arrow/icon editing.
 - Inspect every final preview manually; software QC does not replace visual review.
 
 #### 6.4 Re-letter Panels
 
 - When panel letters must be renumbered, cover the old letter with an opaque white mask, then draw the new letter.
-- New panel letters must remain Arial 7 pt, Regular, pure black #000000; never use 9.5 pt bold.
+- New panel identifiers must be uppercase Arial Bold 10 pt, pure black #000000; never use 7 pt or 9.5 pt.
 - Align all new letters to the same panel-letter column. Do not cover borders, data, or other annotations.
 
 #### 6.6 Surgical Vector Editing
