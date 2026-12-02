@@ -53,7 +53,7 @@ description: Assemble mixed-source publication figures on a millimeter grid and 
 
 #### 4.1 页面和矢量输出
 
-- 成品宽度精确为 160.0 mm。高度由面板内容和排版决定，不得通过拉伸面板来强行填满页面。
+- 成品宽度精确为 160.0 mm，高度不得超过 247.0 mm。若高度超限，应先调整面板网格，不得通过拉伸图形或缩小 7 pt 正文来强行适配。
 - 使用白色背景；页面外侧留白均衡。
 - Matplotlib/PDF 输出优先使用 TrueType 字体嵌入（pdf.fonttype = 42、ps.fonttype = 42）；SVG 保留文本对象（svg.fonttype = none）。
 - 交付前检查 PDF 页面尺寸、字体嵌入/替代情况、矢量对象和文字可选中性。
@@ -199,7 +199,7 @@ paperpipe figure compensate --project ./my_project --input ./source.pdf --target
 - 非等比例缩放时，含图片、Form XObject、Pattern、Shading 或 inline image 的页面默认拒绝处理；只有用户明确允许未补偿对象被拉伸时才继续。
 - 页面旋转、非默认 UserUnit、注释页面不支持。
 - 嵌套 cm 下的文字和圆形、剪切路径、非轴向描边、空心圆描边厚度不做自动修复。
-- 柱形厚度补偿已实现为保守的几何启发式：仅对满足长宽比和宽度阈值的简单填充矩形扩展至最终厚度至少 2.20 mm；它不能判断所有矩形的语义，仍须检查误扩展和重叠。
+- 柱厚分类仍是几何启发式，可能误扩展非柱形背景条带；必须检查误判、重叠和图例间距。
 - 尚未实现 Tf/TJ 操作数重写、任意面板边框自动对齐、多列智能布局、图例方块独立补偿、完整混合格式多文件拼图、面板编号自动生成、ContentStream 文字/箭头/图标增删及视觉 AI 纠错。
 - 每次运行都必须人工检查最终预览；软件 QC 不能代替视觉审查。
 
@@ -216,7 +216,7 @@ paperpipe figure compensate --project ./my_project --input ./source.pdf --target
 
 ### 7. 强制视觉检查循环
 
-每次合并或压缩后，必须将最终 PDF 渲染为 240–300 DPI PNG 预览，并逐项检查；不得只凭 PDF 元数据或代码执行成功就交付。
+每次合并或压缩后，必须将最终 PDF 渲染为 300 DPI PNG 预览，并逐项检查；不得只凭 PDF 元数据或代码执行成功就交付。
 
 检查项目：
 1. 页面总宽度精确为 160.0 mm，高度不超过 247.0 mm；没有异常空白或裁切。
@@ -309,7 +309,7 @@ Inspect all inputs before plotting. Identify formats, encodings, sample groups, 
 
 ### 4. Canvas, Typography, and Palette
 
-- Set the final figure width to exactly 160.0 mm. Let height follow the panel content; do not stretch panels to fill a page.
+- Set the final figure width to exactly 160.0 mm and keep height at or below 247.0 mm. If the height exceeds the limit, revise the panel grid rather than stretching panels or shrinking 7 pt body text.
 - Use a white background and balanced outer margins.
 - For Matplotlib/PDF, prefer embedded TrueType fonts (pdf.fonttype = 42; ps.fonttype = 42). For SVG, preserve text objects (svg.fonttype = none).
 - Check PDF dimensions, font embedding/substitution, vector objects, and text selectability before delivery.
@@ -439,7 +439,7 @@ Explicit limitations:
 - During non-uniform scaling, pages containing images, Form XObjects, patterns, shadings, or inline images are rejected by default. They can proceed only when the user explicitly permits those objects to remain uncompensated.
 - Rotated pages, non-default UserUnit, and pages with annotations are unsupported.
 - Text/circles under nested cm transformations, clipping paths, non-axis-aligned strokes, and the stroke thickness of outlined circles are not automatically repaired.
-- Bar-thickness expansion is implemented heuristically for qualifying simple rectangles. Tf/TJ rewriting, legend-square compensation, arbitrary panel-border alignment, intelligent multi-column layout, mixed-format multi-file composition, automatic 10 pt bold panel-label generation, arbitrary ContentStream text/arrow/icon editing, and visual-AI correction are not yet implemented.
+- Bar-thickness classification remains heuristic and may expand non-bar rectangles; inspect false positives, overlap, and legend spacing. Tf/TJ rewriting, legend-square compensation, arbitrary panel-border alignment, intelligent multi-column layout, mixed-format multi-file composition, automatic 10 pt bold panel-label generation, arbitrary ContentStream text/arrow/icon editing, and visual-AI correction are not yet implemented.
 - Inspect every final preview manually; software QC does not replace visual review.
 
 #### 6.4 Re-letter Panels
@@ -461,7 +461,7 @@ For surgical edits to an existing PDF, prefer vector editing at the PDF content-
 
 ### 7. Mandatory Visual QC Loop
 
-Render every merged or compressed final PDF to a 240–300 DPI PNG preview and inspect it. Do not deliver based only on successful code execution or PDF metadata.
+Render every merged or compressed final PDF to a 300 DPI PNG preview and inspect it. Do not deliver based only on successful code execution or PDF metadata.
 
 Verify:
 1. Final page width is exactly 160.0 mm and height is no greater than 247.0 mm, without excessive whitespace or clipping.
