@@ -96,6 +96,7 @@ AI Humanizer 或类似改写工具可能通过词语替换、句式重排、段�
 ### 5. 推荐编辑工作流
 
 1. **理解原稿：** 明确研究问题、核心结果、作者意图和目标期刊要求。
+   - 对 SCI 稿件，确认文章类型及目标期刊的参考文献限制，并按 `reference-verification.md` 执行默认数量：研究性论文至少 45 篇，综述至少 80 篇。数量目标不得成为堆砌无关或未经核实文献的理由。
 2. **建立风格参考：** 如有作者本人确认的写作样本，提取术语与表达偏好。
 3. **诊断文本问题：** 标出逻辑跳跃、重复、空泛、语法错误、术语不一致和证据不足之处。
 4. **实质性编辑：** 优先调整论证结构和信息表达，再进行句子层面的润色。
@@ -216,6 +217,7 @@ Mark unverifiable content explicitly, for example with `[TO BE CONFIRMED]`, and 
 ### 5. Recommended Editing Workflow
 
 1. **Understand the draft:** Identify the research question, key results, author's intent, and target-journal requirements.
+   - For SCI manuscripts, identify the article type and the target journal's reference limits, then apply the defaults in `reference-verification.md`: at least 45 references for a research article and at least 80 for a review. Never pad the bibliography with irrelevant or unverified sources.
 2. **Establish a style reference:** If author-approved writing samples are available, extract terminology and stylistic preferences.
 3. **Diagnose text problems:** Identify logical gaps, repetition, vagueness, grammatical errors, inconsistent terminology, and unsupported claims.
 4. **Perform substantive editing:** Improve argument structure and information flow before sentence-level polishing.
