@@ -12,6 +12,7 @@ For academic manuscripts, reviews, and grant proposals, also follow [`writing/ai
 
 ### 1. 总体要求
 
+- 最终交付文件默认使用干净版。导出前清除内部审核标签、临时批注、修订显示、AI 或工具自动添加的宣传性标记，以及“草稿”“仅供审核”等流程水印。用户明确要求的批注版或修订版按指定方式交付。保留真实署名、来源凭证和必要的披露。
 - 所有正式交付前，必须检查文件本身和文件内容，不得只检查可见页面。
 - 检查范围包括文件名、可见文字、图像内容、页眉页脚、图注、备注、批注、隐藏对象、图层、文档属性、元数据、嵌入资源及源代码注释。
 - 清理意外出现的工具提示词、对话残留、临时标记、调试信息、默认占位符、无关品牌宣传和不属于最终内容的生成过程说明。
@@ -158,6 +159,7 @@ For academic manuscripts, reviews, and grant proposals, also follow [`writing/ai
 
 ### 1. General Requirements
 
+- Deliver clean final files by default. Before export, clear internal review labels, temporary comments, visible revision markup, promotional AI/tool badges, and workflow watermarks such as “Draft” or “For Review Only.” Retain comments or revision markup when the user explicitly requests a review copy. Preserve genuine attribution, provenance credentials, and required disclosures.
 - Inspect both the file itself and its contents before every formal delivery. Checking only the visible pages is insufficient.
 - The inspection scope includes filenames, visible text, images, headers, footers, captions, notes, comments, hidden objects, layers, document properties, metadata, embedded resources, and source-code comments.
 - Remove accidental tool prompts, conversation remnants, temporary labels, debugging information, default placeholders, irrelevant promotional branding, and generation-process notes that do not belong in the final deliverable.
