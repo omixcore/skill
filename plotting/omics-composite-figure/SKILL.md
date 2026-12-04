@@ -298,6 +298,13 @@ paperpipe figure compensate --project ./my_project --input ./source.pdf --target
 - **颜色与文字混淆：** 彩色数据图形允许；所有文字始终纯黑。
 - **错误地“无损”描述：** PDF 内容流变换可能改变对象坐标和矩阵，不应声称字节级无损。应描述为保留矢量对象、文字和数据内容的矢量级编辑，并保留原件。
 
+### 植物文献综述与主图
+
+1. 从 Nature Portfolio 官方文章页检索以执行日为终点的滚动近三年内首次在线发表的植物科学综述。若用户点名只限 *Nature* 主刊，按该刊范围筛选。根据共同主题选定 10 篇，核对文章类型、首次在线发表日期、DOI 和官方链接。逐篇阅读可访问正文及图注，记录主要观点及参考图号。仅能访问摘要时，标注访问范围并优先换用可读全文的综述。若合格文献不足，明确实际数量与缺口，不用研究论文或超期文献凑数。
+2. 按主题、机制、证据与研究缺口撰写综合综述。明确区分文献结论与综合推断，正文和图注标注对应来源。设计并原创重绘 5 张内容互补的主图，保留科学关系、方向和化学结构，每张图注明参考来源。定量图采用可核验数据。沿用本技能的图内标注、图注、字体和版式规范。
+3. 对最终尺寸的 PDF 和 SVG 逐张检查，另渲染 300 DPI 预览并局部放大。核对横排及旋转文字的字形比例和可读性、圆形及方形的宽高比、苯环六边形及芳香键、取代基连接位置、箭头、线宽、重叠和裁切。文字和标记仅作等比缩放或在最终尺寸重排。苯环按正确结构重绘或等比放置，核查环的边长、键角及芳香键一致性。发现异常时修正源图或补偿矢量变换，重新导出并复查。
+4. 交付综述正文、10 篇文献的阅读与引用清单、5 张主图的可编辑 PDF/SVG 及图注。最终文件使用干净版，清除内部审核标签、临时批注、修订痕迹、工具自动添加的 AI 宣传标记及草稿或审核水印。保留引用、真实署名、来源凭证和必要披露。
+
 ### 10. 触发示例
 
 “用 omics-composite-figure 技能把多份 PDF、SVG、PNG 和 Excel 原始数据按毫米网格拼成一张 160 × ≤247 mm 的图；子图编号大写 10 pt 加粗，其他文字 7 pt，并对原 PDF 做矢量级精细修改。”
@@ -558,6 +565,13 @@ Never delete raw data, original PDFs, or key intermediate files. Use versioned o
 - **Legend overlap:** Do not shorten figure height by allowing legends to cover data, confidence ellipses, ticks, or pathway labels.
 - **Color/text confusion:** Colored graphical elements are allowed; all text remains pure black.
 - **Overclaiming losslessness:** PDF content-stream transformations may change object coordinates and matrices. Do not claim byte-for-byte losslessness. Describe the operation as vector-preserving editing and retain the original.
+
+### Plant literature reviews and main figures
+
+1. Search official Nature Portfolio article pages for plant-science reviews first published online in the rolling three-year window ending on the task date. Limit the search to flagship *Nature* when explicitly requested. Select 10 thematically related reviews and verify article type, first online publication date, DOI, and publisher URL. Read accessible full text and figure legends and record key findings and relevant figure numbers. Flag abstract-only access and prefer full-text alternatives. Report any shortfall in eligible reviews.
+2. Synthesize mechanisms, evidence, and research gaps by theme. Cite sources in the manuscript and figure legends and distinguish reported conclusions from synthesis. Design and redraw five complementary main figures using original layouts. Preserve scientific relationships, directionality, and chemical structures. Cite figure sources and use verifiable values in quantitative plots. Apply the existing typography, label, legend, and layout standards.
+3. Inspect each exported PDF and SVG at final size and use a 300 DPI preview for magnified checks. Check horizontal and rotated glyph proportions, circles and squares, benzene hexagons, aromatic bonds, substituent attachments, arrow endpoints, stroke widths, overlap, and clipping. Scale text and marks uniformly or lay them out again at final size. Redraw benzene rings from the correct chemical structure or place them with uniform scaling, then inspect edge lengths, bond angles, and aromatic-bond consistency. Correct defects in the source or compensate the vector transform, export again, and recheck.
+4. Deliver the review, a reading and citation list for the 10 reviews, five editable PDF/SVG main figures, and figure legends. Deliver clean files free of internal review labels, temporary comments, visible revision markup, auto-inserted promotional AI/tool badges, and draft/review watermarks. Retain citations, genuine attribution, provenance credentials, and required disclosures.
 
 ### 10. Example Trigger
 
