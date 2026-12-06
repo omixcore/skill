@@ -28,7 +28,17 @@ Related guidance
 - **Programmatic verification**: Store curated references in structured JSON (`verified_refs.json`) and verify every DOI, publication year, journal abbreviation, and author list against Crossref/PubMed before drafting. Never fabricate DOIs, counts, or quantitative benchmarks.
 - **Data-driven figures**: Compute corpus statistics (decade trends, journal distributions, algorithmic category counts) directly from the verified reference JSON so text, tables, and figures stay 100% consistent.
 
-For plant reviews, first read 10 eligible reviews published online during the past three years in Nature Communications or comparable or higher-tier Nature Portfolio journals. These are the starting corpus for the five main figures. Expand with verified primary and review sources as needed. Follow the [plant review and figure workflow](../../plotting/omics-composite-figure/SKILL.md#plant-literature-reviews-and-main-figures), including post-export checks for distorted glyphs, circles, and benzene rings.
+For plant reviews, first read 10 directly relevant Review Articles first published online in flagship *Nature* during the rolling three years ending on the search date. Verify the article type, online date, DOI and publisher page, then read the accessible full text and figure legends. Record key claims, evidence limits and visual references. Report any shortfall or abstract-only access. Expand the manuscript’s evidence base with verified primary studies. Follow the [plant review and figure workflow](../../plotting/omics-composite-figure/SKILL.md#plant-literature-reviews-and-main-figures), including post-export checks for distorted glyphs, circles, and benzene rings.
+
+植物综述先精读近三年首次在线发表于 *Nature* 主刊的 10 篇直接相关综述。核对文章类型、日期、DOI 和官方页面，阅读可访问的正文与图注。符合条件不足 10 篇或仅能访问摘要时，如实记录。正文的机制和定量论断追溯到原始研究。
+
+### Article-level review and figure acceptance / 文章级综述与主图验收
+
+- **Scientific depth / 综述深度.** Organize the review around a central scientific question. Explain what each body of evidence supports, where the conclusion applies, why studies disagree, and which experiment could distinguish competing explanations. Compare species, tissues, developmental stages, methods and experimental conditions where they affect interpretation. Trace mechanisms and quantitative claims to verified primary studies and keep open hypotheses explicit.
+- **Five main figures / 五张主图.** Design figures alongside the argument, with one distinct scientific question per figure. A possible sequence is the field framework, core mechanism, evidence and disagreements, cross-scale integration, and discriminating experiments. Choose panel counts by content. Maintain *Nature*-level editorial clarity, scientific accuracy, and visual consistency. Use original layouts and cite source concepts or data in the panel-by-panel legends.
+- **Visual design / 图面设计.** Remove tinted rectangles around standalone labels and colored background boxes behind schematic elements. Use whitespace, connecting lines and meaningful biological or methodological icons. Keep labels short; omit routine statistical-panel subtitles and allow brief headings in schematics and mechanism figures. Explain panels, arrows, colors, abbreviations and evidence sources in the legend. Apply 160 mm width, black 7 pt Arial text, uppercase 10 pt bold black panel letters and 0.5 pt structural lines. Use unshaded three-line tables with bold first-row headers.
+- **Post-export inspection / 导出后检查.** Inspect each editable PDF and SVG at final size and use a 300 dpi render for magnified checks. Check horizontal and rotated text for stretching, circles and squares for altered proportions, benzene-ring geometry, aromatic bonds and substituent attachments, arrow endpoints, line weights, label collisions, clipping and correspondence with the text. Correct the source or vector transformation, export again and recheck.
+- **Clean files / 干净版交付.** Deliver the manuscript, verified reference list, five editable vector main figures and full legends. Clear internal review badges, temporary comments, visible revision markup, promotional AI/tool markers and workflow watermarks from final files. Retain citations, genuine attribution, provenance credentials and required disclosures.
 
 ### 1.2 Standard Section Blueprint (Top Bioinformatics / Life-Science Reviews)
 1. **Title & Subtitle** (concise main title ≤ 15 words; subtitle optional for ScholarOne).
@@ -59,7 +69,7 @@ Use the four-panel layout below when it fits the material. For plant reviews, re
 - **Fonts**: `Arial` (use an actual Arial font file when required and report any fallback) — **7 pt Regular `#000000`** for every visible text element (titles, axis labels, ticks, legends, node labels, annotations).
 - **Only exception**: Uppercase panel tags **`A`, `B`, `C`, `D`** in **10 pt Bold `#000000`**.
 - **Lines & frames**: `0.5 pt` pure-black (`#000000`) axes, ticks, borders, and arrows. **No boxes around standalone text labels.**
-- **Color separation**: Keep all text pure black `#000000`; use a harmonized low-saturation pastel tint + mid-tone accent palette (`IM` palette below) for backdrops, data series, and schematic medallions.
+- **Color separation**: Keep all text pure black `#000000`; use a harmonized low-saturation pastel tint + mid-tone accent palette (`IM` palette below) for data series and meaningful schematic icons.
 
 ```python
 IM_PALETTE = {
@@ -74,7 +84,7 @@ IM_PALETTE = {
 ```
 
 ### 2.2 Four-Panel Composition Pattern
-- **Panel A (Top banner / full width)**: Conceptual framework, paradigm timeline, or algorithmic architecture schematic on a subtle pastel backdrop (`#FAFBFD` / tinted zone strips).
+- **Panel A (Top banner / full width)**: Conceptual framework, paradigm timeline, or algorithmic architecture schematic on a clean white canvas.
   - **No numbered step badges on circular medallions** (keep circular icons clean and uncluttered).
 - **Panels B, C, D (Lower 2×2 or 3-column grid)**: Combine distinct quantitative/analytical vignettes rather than repeating bar charts:
   - Complexity / scaling curves with explicit quantitative callouts (only when supported by the cited benchmark).
