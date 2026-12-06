@@ -236,6 +236,10 @@ Fei Liang¹ 和 Junyue Wang²,*。
 
 ## 10. Funding Statements / 基金信息
 
+作者组合八和九默认使用基金选项 1（无外部基金支持）。如该论文实际获得资助，按实际情况填写。
+
+Author configurations 8 and 9 default to funding option 1 (no external funding). If the manuscript received funding, report the actual support.
+
 基金选项独立于作者组合选项。默认使用基金选项 1；只有在论文确实获得相应项目资助时，才使用基金选项 2。
 
 Funding options are independent of the author configurations. Use funding option 1 by default. Use option 2 only when the work was actually supported by the listed grants.
