@@ -222,7 +222,7 @@ Fei Liang¹ and Junyue Wang²,*
 
 ² College of Agronomy, Shandong Agricultural University, Taian, 271001, China.
 
-Correspondence: Junyue Wang.
+Correspondence: Junyue Wang (wangjunyue1995@163.com).
 
 **中文对照**
 
@@ -232,7 +232,7 @@ Fei Liang¹ 和 Junyue Wang²,*。
 
 ² 山东农业大学农学院，中国山东泰安 271001。
 
-通讯作者：Junyue Wang。
+通讯作者：Junyue Wang（wangjunyue1995@163.com）。
 
 ## 10. Funding Statements / 基金信息
 
