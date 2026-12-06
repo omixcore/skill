@@ -190,7 +190,51 @@ Pengyu Chen¹,†、Fei Liang²,† 和 Xiaofeng Song¹,*。
 
 通讯作者：Xiaofeng Song（songxiaofeng109@163.com）。
 
-## 8. Funding Statements / 基金信息
+## 8. Author Configuration 8 / 作者组合选项八
+
+**English**
+
+Junyue Wang¹ and Fei Liang²,*
+
+¹ College of Agronomy, Shandong Agricultural University, Taian, 271001, China.
+
+² Henan University, Zhengzhou, 450000, China.
+
+Correspondence: Fei Liang (fyliangfei@163.com).
+
+**中文对照**
+
+Junyue Wang¹ 和 Fei Liang²,*。
+
+¹ 山东农业大学农学院，中国山东泰安 271001。
+
+² 河南大学，中国河南郑州 450000。
+
+通讯作者：Fei Liang（fyliangfei@163.com）。
+
+## 9. Author Configuration 9 / 作者组合选项九
+
+**English**
+
+Fei Liang¹ and Junyue Wang²,*
+
+¹ Henan University, Zhengzhou, 450000, China.
+
+² College of Agronomy, Shandong Agricultural University, Taian, 271001, China.
+
+Correspondence: Junyue Wang.
+
+**中文对照**
+
+Fei Liang¹ 和 Junyue Wang²,*。
+
+¹ 河南大学，中国河南郑州 450000。
+
+² 山东农业大学农学院，中国山东泰安 271001。
+
+通讯作者：Junyue Wang。
+
+## 10. Funding Statements / 基金信息
 
 基金选项独立于作者组合选项。默认使用基金选项 1；只有在论文确实获得相应项目资助时，才使用基金选项 2。
 
@@ -216,7 +260,7 @@ This work was supported by the Henan Province Science and Technology Research Pr
 
 本研究得到河南省科技研究项目（项目编号：252102310465）和河南省民办高校特色发展项目（项目编号：SJ2025MBTS03）资助。
 
-## 9. Author Identifiers and Usage Notes / 作者标识与使用注意事项
+## 11. Author Identifiers and Usage Notes / 作者标识与使用注意事项
 
 **Author ORCID iDs**
 
@@ -232,6 +276,7 @@ This work was supported by the Henan Province Science and Technology Research Pr
 - 选项 4 和 5 保留涉及北河南医科大学与中国热带农业科学院南亚热带作物研究所的既有作者组合。
 - 选项 6 按 Pengyu Chen、Xiaofeng Song、Fei Liang 排列。前两位为共同第一作者，Fei Liang 为通讯作者。
 - 选项 7 按 Pengyu Chen、Fei Liang、Xiaofeng Song 排列。前两位为共同第一作者，Xiaofeng Song 为通讯作者。
+- 选项 8 由 Junyue Wang 排第一，Fei Liang 为通讯作者。选项 9 由 Fei Liang 排第一，Junyue Wang 为通讯作者。
 - 基金默认选项为“无外部基金支持”；基金选项 2 为目前使用的两个河南省项目。基金声明必须与该论文实际资助情况一致。
 - 不得自行添加共同第一作者、共同通讯作者或其他贡献声明；只有在实际贡献和作者确认支持时才添加。
 - 作者邮箱、ORCID、单位名称及地址按本文件记录使用；投稿前核对机构官方英文名称、邮编、城市和通讯邮箱。
@@ -246,6 +291,7 @@ This work was supported by the Henan Province Science and Technology Research Pr
 - Options 4 and 5 retain the previously used configurations involving North Henan Medical University and the South Subtropical Crops Research Institute, Chinese Academy of Tropical Agricultural Sciences.
 - Option 6 lists Pengyu Chen first and Xiaofeng Song second as equal contributors, with Fei Liang as the corresponding author.
 - Option 7 lists Pengyu Chen first and Fei Liang second as equal contributors, with Xiaofeng Song as the corresponding author.
+- Option 8 lists Junyue Wang first and Fei Liang as corresponding author. Option 9 lists Fei Liang first and Junyue Wang as corresponding author.
 - The default funding statement is “no external funding.” Funding option 2 records the two currently used Henan Province grants. The funding statement must reflect the actual support received by the specific manuscript.
 - Do not add equal-contribution, co-corresponding-author, or other contribution statements unless supported by the actual contributions and confirmed authorship.
 - Use the author emails, ORCID iDs, and affiliation details recorded here, but verify official institutional English names, postal codes, cities, and email addresses before submission.
