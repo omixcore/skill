@@ -18,6 +18,7 @@ A curated collection of reusable standards and workflows for scientific writing,
 - [Omics Composite Figure](plotting/omics-composite-figure/SKILL.md) — exact 160 mm multi-panel omics figure layout, UMAP/count/enrichment composition, vector-PDF merging, geometric compensation, and visual QC.
 - [Plotting Reference Gallery](plotting/references/README.md) — workflow and architecture figure references with palette and layout notes.
 - [Gene Family Analysis Figure Gallery](genomics/gene-family-analysis/examples/README.md) — scientific plotting examples for phylogeny, motifs, promoter elements, synteny, Ka/Ks, PPI, and expression heatmaps.
+- [DAP-seq / ampDAP-seq](genomics/dapseq-analysis/SKILL.md) — 启动子结合峰筛选、TF 与 Halo 信号轨迹及表达证据整合 / promoter peak ranking, TF and Halo tracks, and RNA-seq integration.
 
 ## Repository principles
 
