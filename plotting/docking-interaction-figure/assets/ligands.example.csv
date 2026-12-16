@@ -1,0 +1,6 @@
+﻿name,smiles
+bisphenol_A,CC(C)(c1ccc(O)cc1)c1ccc(O)cc1
+bisphenol_S,O=S(=O)(c1ccc(O)cc1)c1ccc(O)cc1
+4_nonylphenol,CCCCCCCCC(c1ccc(O)cc1)
+estradiol,C[C@]12CC[C@@H]3c4ccc(O)cc4CC[C@H]3[C@@H]1CC[C@@H]2O
+genistein,O=c1c(O)c(-c2ccc(O)cc2)oc2cc(O)cc(O)c12

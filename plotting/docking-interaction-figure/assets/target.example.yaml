@@ -1,0 +1,44 @@
+# Target config template — copy and edit for your own receptor.
+# All protein-specific choices live here; the docking code is target-agnostic.
+
+# Identifier used in output filenames and summaries.
+name: my_target
+
+# RCSB PDB ID of a HOLO structure (with a bound ligand).
+pdb_id: "1A52"
+
+# Chain to keep. If the asymmetric unit has multiple copies, pick one.
+chain: "A"
+
+# Co-crystal ligand residue name: defines the box and anchors retained waters.
+# Leave null and set box_center + box_size below if no co-crystal ligand exists.
+ref_ligand: "EST"
+
+# Alternative: explicit box (wins over ref_ligand when both are set).
+# box_center: [100.0, 10.0, 90.0]
+# box_size:   [22.0, 24.0, 22.0]
+
+# Retain crystallographic waters within this many angstroms of ref_ligand.
+# Set 0 for a fully dry receptor (not recommended for polar pockets).
+water_cutoff: 4.0
+
+# Box derivation from ref_ligand: extent + 2*padding, capped at box_max.
+box_padding: 5.0
+box_max: 30.0
+
+# Docking engine settings (fixed seed = reproducible).
+exhaustiveness: 32
+seed: 42
+
+# Optional: a known binder's SMILES, redocked by --validate as a control.
+positive_control: null
+
+# Optional: expected key residues, for your own visual cross-check.
+reference_contacts:
+  - "GLU353"
+  - "ARG394"
+
+notes: >-
+  Record here why this structure and conformation were chosen
+  (resolution, agonist/antagonist state, etc.). This is a scientific
+  decision, not a default.

@@ -1,0 +1,33 @@
+# Target config: ER alpha ligand-binding domain (agonist conformation)
+# This is the run-through example used in the tutorial.
+
+name: er_alpha
+pdb_id: "1A52"
+chain: "A"
+
+# Co-crystal ligand defines the docking box and anchors retained waters.
+# In 1A52 the ligand is estradiol, residue name EST, on chains A and B.
+ref_ligand: "EST"
+
+# Retain crystallographic waters within 4 A of EST: ER polar anchoring
+# (estradiol 3-OH -> Glu353/Arg394) runs through a conserved water.
+water_cutoff: 4.0
+
+box_padding: 5.0
+box_max: 30.0
+
+exhaustiveness: 32
+seed: 42
+
+# Known agonist used in --validate as an independent positive control.
+positive_control: "C[C@]12CC[C@@H]3c4ccc(O)cc4CC[C@H]3[C@@H]1CC[C@@H]2O"
+
+# Key contacts expected from literature; printed for visual cross-check.
+reference_contacts:
+  - "GLU353"
+  - "ARG394"
+  - "HIS524"
+
+notes: >-
+  1A52 is ERa LBD in the agonist conformation (H12 agonist position).
+  Use 3ERT with OHT for the antagonist conformation instead.

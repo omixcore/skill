@@ -1,0 +1,28 @@
+# Target config: EGFR kinase domain (migration demo)
+# Shows that the same pipeline works on a completely different target family.
+
+name: egfr_kinase
+pdb_id: "1M17"
+chain: "A"
+
+# Co-crystal ligand is an erlotinib analogue, residue name AQ4 (single copy).
+ref_ligand: "AQ4"
+
+# Kinase hinge region has a structural water network; retain nearby waters.
+water_cutoff: 4.0
+
+box_padding: 8.0
+box_max: 40.0
+
+exhaustiveness: 32
+seed: 42
+
+positive_control: null
+reference_contacts:
+  - "MET769"
+  - "THR766"
+
+notes: >-
+  1M17 is EGFR kinase with an ATP-competitive inhibitor. The ATP-binding
+  site is shallower than ER's LBD pocket, so expect affinities in a
+  different range — never compare scores across targets.
